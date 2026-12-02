@@ -7,11 +7,12 @@ use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow; // Pakai Now agar instan
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Vinkla\Hashids\Facades\Hashids;
 
-class BookingStatusUpdated implements ShouldBroadcastNow
+class BookingStatusUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -30,10 +31,15 @@ class BookingStatusUpdated implements ShouldBroadcastNow
      */
     public function broadcastOn(): array
     {
-        // Channel Privat khusus untuk ID Booking ini
-        // Contoh: booking.8
-        return [
-            new PrivateChannel('booking.' . $this->booking->hash_id),
+        // Channel Multiplexing per User (hash_id) untuk mengurangi jumlah subscription
+        $channels = [
+            'user.' . Hashids::encode($this->booking->customer_id) . '.bookings',
+            'user.' . Hashids::encode($this->booking->provider_id) . '.bookings',
         ];
+
+        return array_map(
+            fn (string $channel) => new PrivateChannel($channel),
+            array_values(array_unique($channels))
+        );
     }
 }

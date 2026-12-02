@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class Chat extends Model
 {
@@ -68,5 +69,24 @@ class Chat extends Model
     public function replyTo()
     {
         return $this->belongsTo(Chat::class, 'reply_to_id');
+    }
+
+    public static function unreadCacheKey(int $userId): string
+    {
+        return "user:{$userId}:unread_chat_count";
+    }
+
+    public static function unreadCountForUser(int $userId): int
+    {
+        return (int) Cache::remember(self::unreadCacheKey($userId), 300, function () use ($userId) {
+            return self::where('receiver_id', $userId)
+                ->where('is_read', false)
+                ->count();
+        });
+    }
+
+    public static function forgetUnreadCountCache(int $userId): void
+    {
+        Cache::forget(self::unreadCacheKey($userId));
     }
 }

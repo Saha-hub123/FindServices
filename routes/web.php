@@ -145,9 +145,4 @@ Route::middleware(['auth', AdminMiddleware::class])->prefix('admin')->name('admi
 //     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 // });
 
-Broadcast::channel('chat.{userId}', function ($user, $userId) {
-    // Izinkan jika ID user yang login SAMA DENGAN ID channel yang dituju
-    return (int) $user->id === (int) $userId;
-});
-
 require __DIR__.'/auth.php';

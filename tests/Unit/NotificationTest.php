@@ -174,4 +174,29 @@ class NotificationTest extends TestCase
         $dataCustomer = $notif->toArray($customer);
         $this->assertStringContainsString('Terima kasih telah menggunakan jasa ini', $dataCustomer['message']);
     }
+
+    public function test_all_realtime_notifications_are_queued_and_broadcast()
+    {
+        $user = User::factory()->create();
+        $booking = Booking::factory()->create(['customer_id' => $user->id]);
+        $review = Review::factory()->create(['booking_id' => $booking->id, 'user_id' => $user->id, 'service_id' => $booking->service_id]);
+        $report = Report::factory()->create();
+
+        $this->actingAs($user);
+
+        $notifications = [
+            new \App\Notifications\BookingStatusUpdatedNotification($booking),
+            new \App\Notifications\NewBookingNotification($booking),
+            new \App\Notifications\NewReviewNotification($review),
+            new \App\Notifications\PaymentConfirmedNotification($booking),
+            new \App\Notifications\NewReportNotification($report),
+            new \App\Notifications\ReportActionNotification($report, 'updated'),
+            new \App\Notifications\ReportStatusUpdated($report),
+        ];
+
+        foreach ($notifications as $notification) {
+            $this->assertInstanceOf(\Illuminate\Contracts\Queue\ShouldQueue::class, $notification);
+            $this->assertEquals(['database', 'broadcast'], $notification->via($user));
+        }
+    }
 }

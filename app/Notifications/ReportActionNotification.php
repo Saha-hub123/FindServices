@@ -3,30 +3,35 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class ReportActionNotification extends Notification
+class ReportActionNotification extends Notification implements ShouldQueue
 {
     use Queueable;
     public $report; // Bisa berupa Object Report atau Array data (jika deleted)
     public $action; // 'updated' atau 'deleted'
+    public $actorName;
+    public $reportSubject;
 
     public function __construct($report, $action)
     {
         $this->report = $report;
         $this->action = $action;
+        $this->actorName = auth()->user()?->name ?? 'Pelapor';
+        $this->reportSubject = $report->subject ?? $report['subject'] ?? 'Tanpa Judul';
     }
 
     public function via($notifiable)
     {
-        return ['database'];
+        return ['database', 'broadcast'];
     }
 
     public function toArray($notifiable)
     {
-        // Handle jika report sudah dihapus (ambil subject dari array/object clone)
-        $subject = $this->report->subject ?? $this->report['subject'] ?? 'Tanpa Judul';
-        $userName = auth()->user()->name;
+        // Ambil subject & actorName yang sudah di-capture agar aman saat dijalankan oleh queue worker
+        $subject = $this->reportSubject ?? $this->report->subject ?? $this->report['subject'] ?? 'Tanpa Judul';
+        $userName = $this->actorName ?? auth()->user()?->name ?? 'Pelapor';
 
         if ($this->action === 'deleted') {
             return [

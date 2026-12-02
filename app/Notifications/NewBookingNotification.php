@@ -3,11 +3,13 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Queue\SerializesModels;
 
-class NewBookingNotification extends Notification
+class NewBookingNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SerializesModels;
 
     public $booking;
 
@@ -20,11 +22,11 @@ class NewBookingNotification extends Notification
     }
 
     /**
-     * Tentukan jalur pengiriman (kita pakai database).
+     * Tentukan jalur pengiriman (database + broadcast WebSocket via queue).
      */
     public function via($notifiable)
     {
-        return ['database']; // Bisa tambah 'mail' jika ingin kirim email juga
+        return ['database', 'broadcast'];
     }
 
     /**

@@ -82,11 +82,9 @@ class HandleInertiaRequests extends Middleware
             'flash' => $flashData,
             
             // --- TAMBAHAN BARU ---
-            // Hitung semua pesan dimana saya sebagai penerima DAN belum dibaca
-            'unread_global_count' => $request->user() 
-                ? Chat::where('receiver_id', $request->user()->id)
-                    ->where('is_read', false)
-                    ->count() 
+            // Hitung semua pesan dimana saya sebagai penerima DAN belum dibaca (di-cache di Redis per user)
+            'unread_global_count' => $request->user()
+                ? Chat::unreadCountForUser($request->user()->id)
                 : 0,
             // ---------------------
         ];

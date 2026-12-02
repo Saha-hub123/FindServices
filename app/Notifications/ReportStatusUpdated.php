@@ -4,11 +4,13 @@ namespace App\Notifications;
 
 use App\Models\Report;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Queue\SerializesModels;
 
-class ReportStatusUpdated extends Notification
+class ReportStatusUpdated extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SerializesModels;
     public $report;
 
     public function __construct(Report $report)
@@ -18,7 +20,7 @@ class ReportStatusUpdated extends Notification
 
     public function via($notifiable)
     {
-        return ['database'];
+        return ['database', 'broadcast'];
     }
 
     public function toArray($notifiable)

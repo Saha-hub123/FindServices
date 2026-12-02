@@ -10,6 +10,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow; // Pakai Now agar instan
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Vinkla\Hashids\Facades\Hashids;
 
 // PENTING: Tambahkan implements ShouldBroadcastNow
 class MessageSent implements ShouldBroadcastNow
@@ -28,9 +29,9 @@ class MessageSent implements ShouldBroadcastNow
     public function broadcastOn(): array
     {
         // Kita pakai PrivateChannel agar orang lain tidak bisa nguping
-        // Format channel: chat.{user_id_penerima}
+        // Format channel: chat.{user_hash_id_penerima}
         return [
-            new PrivateChannel('chat.' . $this->chat->receiver_id),
+            new PrivateChannel('chat.' . Hashids::encode($this->chat->receiver_id)),
         ];
     }
 }

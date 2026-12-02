@@ -1,6 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage, router } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted, nextTick, computed, watch } from 'vue';
 
 const props = defineProps({
@@ -11,6 +11,8 @@ const props = defineProps({
     targetBooking: Object,
     auth_id: Number
 });
+
+const authHashId = computed(() => usePage().props.auth?.user?.hash_id);
 
 // State Lokal
 const localConversations = ref([...props.conversations]);
@@ -99,49 +101,56 @@ onMounted(() => {
             .joining((user) => { onlineUsers.value.push(user.id); })
             .leaving((user) => { onlineUsers.value = onlineUsers.value.filter(id => id !== user.id); });
 
-        window.Echo.private(`chat.${props.auth_id}`)
-            .listen('MessageSent', (e) => {
-                // Skenario: Pesan Masuk dari Orang Lain
-                if (props.activeChat && e.chat.sender_id === props.activeChat.id) {
-                    props.messages.push(e.chat);
-                    // Update sidebar tanpa nambah unread (sedang dibuka)
-                    axios.post(route('chats.markAsRead'), {
-                        sender_id: e.chat.sender_id
-                    });
-                } else {
-                    // Update sidebar DAN tambah unread
-                    updateConversationList(e.chat.sender_id, e.chat, true);
-                }
-            })
-            .listen('MessageRead', (e) => {
-                console.log("Pesan dibaca oleh:", e.reader_id);
+        if (authHashId.value) {
+            window.Echo.private(`chat.${authHashId.value}`)
+                .listen('MessageSent', (e) => {
+                    // Skenario: Pesan Masuk dari Orang Lain
+                    if (props.activeChat && e.chat.sender_id === props.activeChat.id) {
+                        props.messages.push(e.chat);
+                        // Update sidebar tanpa nambah unread (sedang dibuka)
+                        axios.post(route('chats.markAsRead'), {
+                            sender_id: e.chat.sender_id
+                        });
+                    } else {
+                        // Update sidebar DAN tambah unread
+                        updateConversationList(e.chat.sender_id, e.chat, true);
+                    }
+                })
+                .listen('MessageRead', (e) => {
+                    console.log("Pesan dibaca oleh:", e.reader_id);
 
-                // Jika orang yang membaca adalah orang yang sedang kita buka chatnya
-                if (props.activeChat && e.reader_id === props.activeChat.id) {
-                    
-                    // Loop semua pesan di layar
-                    props.messages.forEach((msg) => {
-                        // Jika pesan itu buatan saya (Auth ID) dan statusnya belum read
-                        if (msg.sender_id === props.auth_id && !msg.is_read) {
-                            msg.is_read = true; // Ubah jadi true (Centang Biru)
-                        }
-                    });
-                }
-            })
-            .listen('MessageDeleted', (e) => {
-                // Cari pesan di layar dan tandai sebagai terhapus
-                const msg = props.messages.find(m => m.id === e.chatId);
-                if (msg) {
-                    msg.deleted_at = new Date().toISOString(); // Isi deleted_at agar UI berubah
-                }
-            });
-            
+                    // Jika orang yang membaca adalah orang yang sedang kita buka chatnya
+                    if (props.activeChat && e.reader_id === props.activeChat.id) {
+
+                        // Loop semua pesan di layar
+                        props.messages.forEach((msg) => {
+                            // Jika pesan itu buatan saya (Auth ID) dan statusnya belum read
+                            if (msg.sender_id === props.auth_id && !msg.is_read) {
+                                msg.is_read = true; // Ubah jadi true (Centang Biru)
+                            }
+                        });
+                    }
+                })
+                .listen('MessageDeleted', (e) => {
+                    // Cari pesan di layar dan tandai sebagai terhapus
+                    const msg = props.messages.find(m => m.id === e.chatId);
+                    if (msg) {
+                        msg.deleted_at = new Date().toISOString(); // Isi deleted_at agar UI berubah
+                    }
+                });
+        }
+
     }
 });
 
 onUnmounted(() => {
     if (window.Echo) {
-        window.Echo.leave(`chat.${props.auth_id}`);
+        if (authHashId.value) {
+            window.Echo.private(`chat.${authHashId.value}`)
+                .stopListening('MessageSent')
+                .stopListening('MessageRead')
+                .stopListening('MessageDeleted');
+        }
         window.Echo.leave('online');
     }
 });

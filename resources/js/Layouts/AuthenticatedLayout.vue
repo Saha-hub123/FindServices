@@ -12,68 +12,70 @@ const isNotificationOpen = ref(false);
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
-const notifications = computed(() => page.props.auth.notifications || []);
-const unreadCount = computed(() => page.props.auth.unread_notifications_count || 0);
 
-// 1. STATE LOKAL UNTUK REALTIME COUNT
-// Inisialisasi awal ambil dari database (via props Inertia)
+// State Lokal Realtime untuk Notifikasi (tanpa HTTP polling)
+const notifications = ref([...(page.props.auth.notifications || [])]);
+const unreadCount = ref(page.props.auth.unread_notifications_count || 0);
+
+watch(() => page.props.auth.notifications, (newList) => {
+    notifications.value = [...(newList || [])];
+});
+
+watch(() => page.props.auth.unread_notifications_count, (newCount) => {
+    unreadCount.value = newCount || 0;
+});
+
+// 1. STATE LOKAL UNTUK REALTIME COUNT CHAT
+// Inisialisasi awal ambil dari database/Redis cache (via props Inertia)
 const unreadMsgCount = ref(page.props.unread_global_count || 0);
-const unreadNotifCount = ref(0); // Misal nanti ada notifikasi sistem
 
 // 2. WATCHER (PENTING UNTUK IS READ/RESET)
-// Ini intinya! Saat kamu klik menu Chat, halaman pindah -> Backend kirim data baru (0).
-// Watcher ini mendeteksi perubahan itu dan mereset angka di navbar jadi 0.
 watch(() => page.props.unread_global_count, (newCount) => {
     unreadMsgCount.value = newCount;
 });
 
-// --- LOGIC REALTIME (POLLING) ---
-let pollingInterval = null;
-
+// 3. LISTENER REALTIME FULL-DUPLEX (Laravel Echo - tanpa HTTP polling)
 onMounted(() => {
-    // Jalankan setiap 10 detik (10000ms)
-    pollingInterval = setInterval(() => {
-        // Hanya reload data 'auth' (yang berisi notifikasi) agar hemat bandwidth
-        router.reload({
-            only: ['auth'], 
-            preserveScroll: true,
-            preserveState: true, 
-        });
-    }, 10000); 
-});
+    if (window.Echo && user.value?.hash_id) {
+        // A. Channel Notifikasi Sistem (DatabaseNotification via Broadcast)
+        window.Echo.private(`App.Models.User.${user.value.hash_id}`)
+            .notification((notification) => {
+                const alreadyExists = notifications.value.some((n) => n.id === notification.id);
+                if (!alreadyExists) {
+                    const normalizedNotification = {
+                        id: notification.id,
+                        type: notification.type,
+                        data: {
+                            message: notification.message,
+                            action_url: notification.action_url || null,
+                            link: notification.link || null,
+                            icon_type: notification.icon_type || 'bell',
+                            status: notification.status || null,
+                        },
+                        read_at: null,
+                        created_at: notification.created_at || new Date().toISOString(),
+                    };
 
-onUnmounted(() => {
-    // Hentikan polling saat pindah halaman/komponen di-destroy
-    if (pollingInterval) clearInterval(pollingInterval);
-});
+                    notifications.value = [normalizedNotification, ...notifications.value].slice(0, 6);
+                    unreadCount.value++;
+                }
+            });
 
-// 2. LISTENER REALTIME (Laravel Echo)
-onMounted(() => {
-    if (window.Echo && user.value) {
-        
-        // [PERBAIKAN DISINI]
-        // Ganti 'users.${user.value.id}' menjadi 'chat.${user.value.id}'
-        // Sesuai dengan channels.php Anda: Broadcast::channel('chat.{userId}'...
-        window.Echo.private(`chat.${user.value.id}`)
-            
+        // B. Channel Chat (seragam menggunakan hash_id)
+        window.Echo.private(`chat.${user.value.hash_id}`)
             .listen('MessageSent', (e) => {
-                // Debugging: Cek di console apakah event masuk
                 console.log('Pesan baru diterima:', e);
 
-                // Tambah counter notifikasi
-                unreadMsgCount.value++; 
-                
-                // 2. MAINKAN SUARA
+                // Tambah counter pesan belum dibaca
+                unreadMsgCount.value++;
+
+                // Mainkan suara notifikasi
                 try {
-                    // Pastikan path ini sesuai dengan lokasi file Anda di folder public
                     const audio = new Audio('/audio/coin-recieved.mp3');
-                    
-                    // Mainkan suara
                     const playPromise = audio.play();
 
                     if (playPromise !== undefined) {
                         playPromise.catch((error) => {
-                            // Error ini wajar jika user belum pernah klik apapun di halaman (Autoplay Policy)
                             console.log("Browser memblokir autoplay audio:", error);
                         });
                     }
@@ -81,12 +83,18 @@ onMounted(() => {
                     console.error("Gagal memuat audio:", err);
                 }
             })
-
-            // B. DENGARKAN NOTIFIKASI SISTEM (DatabaseNotification)
-            // Ini bawaan Laravel Notification
-            .notification((notification) => {
-                unreadNotifCount.value++;
+            .listen('MessageRead', (e) => {
+                if (e.reader_id === user.value.id) {
+                    unreadMsgCount.value = e.reader_unread_count ?? 0;
+                }
             });
+    }
+});
+
+onUnmounted(() => {
+    if (window.Echo && user.value?.hash_id) {
+        window.Echo.leave(`App.Models.User.${user.value.hash_id}`);
+        window.Echo.leave(`chat.${user.value.hash_id}`);
     }
 });
 

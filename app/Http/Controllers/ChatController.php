@@ -147,7 +147,8 @@ class ChatController extends Controller
                 ->update(['is_read' => true]);
 
             if ($updatedRows > 0) {
-                broadcast(new \App\Events\MessageRead($userId, $partnerId));
+                Chat::forgetUnreadCountCache($userId);
+                broadcast(new \App\Events\MessageRead($userId, $partnerId, Chat::unreadCountForUser($userId)));
             }
         }
         
@@ -212,8 +213,9 @@ class ChatController extends Controller
             'booking.service.galleries' // <-- Relasi dalam untuk konteks booking
         ]);
 
-        // 5. BROADCAST EVENT
-        broadcast(new \App\Events\MessageSent($chat))->toOthers(); 
+        // 5. INVALIDASI CACHE UNREAD PENERIMA & BROADCAST EVENT
+        Chat::forgetUnreadCountCache((int) $receiverId);
+        broadcast(new \App\Events\MessageSent($chat))->toOthers();
 
         return redirect()->back();
     }
@@ -229,9 +231,10 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        // Jika ada yang diupdate, kirim sinyal ke pengirim
+        // Jika ada yang diupdate, invalidasi cache & kirim sinyal ke pengirim + pembaca
         if ($updated > 0) {
-            broadcast(new MessageRead($userId, $senderId));
+            Chat::forgetUnreadCountCache($userId);
+            broadcast(new MessageRead($userId, $senderId, Chat::unreadCountForUser($userId)));
         }
 
         return response()->json(['status' => 'success']);
@@ -244,10 +247,17 @@ class ChatController extends Controller
             abort(403);
         }
 
+        $wasUnread = !$chat->is_read;
+        $receiverId = $chat->receiver_id;
+
         $chat->delete(); // Soft Delete
 
+        if ($wasUnread) {
+            Chat::forgetUnreadCountCache((int) $receiverId);
+        }
+
         // Trigger Realtime ke lawan bicara
-        broadcast(new MessageDeleted($chat->id, $chat->receiver_id))->toOthers();
+        broadcast(new MessageDeleted($chat->id, $receiverId))->toOthers();
 
         return back();
     }

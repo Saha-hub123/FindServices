@@ -51,25 +51,26 @@ onMounted(() => {
          .bindPopup(props.booking.location).openPopup();
     }
 
-    // --- LISTENER REALTIME STATUS ---
+    // --- LISTENER REALTIME STATUS & REVIEW ---
+    const authHashId = usePage().props.auth?.user?.hash_id;
+
     if (window.Echo) {
+        if (authHashId) {
+            window.Echo.private(`user.${authHashId}.bookings`)
+                .listen('BookingStatusUpdated', (e) => {
+                    if (!e.booking || e.booking.hash_id === props.booking.hash_id) {
+                        console.log('Status berubah:', e.booking?.status);
+                        router.reload({ only: ['booking', 'bookedDates'] });
+                    }
+                });
+        }
+
         window.Echo.private(`booking.${props.booking.hash_id}`)
-            .listen('BookingStatusUpdated', (e) => {
-                console.log('Status berubah:', e.booking.status);
-
-                // Cara paling aman & mudah di Inertia:
-                // Reload data booking dari server (partial reload)
-                // Ini otomatis memperbarui props.booking tanpa refresh halaman penuh
-                router.reload({ only: ['booking'] });
-
-                // Opsional: Kasih notifikasi kecil (Toast)
-                // alert(`Status pesanan diperbarui menjadi: ${e.booking.status}`);
-            })
             .listen('ReviewSubmitted', (e) => {
                 console.log('Review diterima:', e);
-                
+
                 // Reload data booking agar relasi 'review' terisi
-                router.reload({ 
+                router.reload({
                     only: ['booking'],
                     onSuccess: () => {
                         // Opsional: Scroll ke review jika provider sedang melihat halaman
@@ -86,8 +87,12 @@ onMounted(() => {
 
 // Bersihkan listener saat keluar halaman
 onUnmounted(() => {
+    const authHashId = usePage().props.auth?.user?.hash_id;
     if (window.Echo) {
         window.Echo.leave(`booking.${props.booking.hash_id}`);
+        if (authHashId) {
+            window.Echo.leave(`user.${authHashId}.bookings`);
+        }
     }
 });
 

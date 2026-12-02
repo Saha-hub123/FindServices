@@ -73,4 +73,12 @@ class User extends Authenticatable
     public function bookingsAsProvider() {
         return $this->hasMany(Booking::class, 'provider_id');
     }
+
+    /**
+     * Broadcast notifications on a Hashids-obfuscated private channel.
+     */
+    public function receivesBroadcastNotificationsOn(): string
+    {
+        return 'App.Models.User.' . $this->hash_id;
+    }
 }

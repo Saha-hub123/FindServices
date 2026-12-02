@@ -94,17 +94,22 @@ watch(() => props.history, (newVal) => {
     nextHistoryUrl.value = newVal.next_page_url;
 });
 
-// --- REALTIME ECHO ---
+// --- REALTIME ECHO (Channel Multiplexing per User) ---
+const authHashId = computed(() => usePage().props.auth.user?.hash_id);
+
 onMounted(() => {
-    const all = [...props.myBookings.data, ...props.incomingOrders.data];
-    all.forEach(booking => {
-        if(window.Echo) {
-            window.Echo.private(`booking.${booking.hash_id}`)
-                .listen('BookingStatusUpdated', (e) => {
-                    router.reload({ only: ['myBookings', 'incomingOrders', 'history'] });
-                });
-        }
-    });
+    if (window.Echo && authHashId.value) {
+        window.Echo.private(`user.${authHashId.value}.bookings`)
+            .listen('BookingStatusUpdated', () => {
+                router.reload({ only: ['myBookings', 'incomingOrders', 'history'] });
+            });
+    }
+});
+
+onUnmounted(() => {
+    if (window.Echo && authHashId.value) {
+        window.Echo.leave(`user.${authHashId.value}.bookings`);
+    }
 });
 </script>
 
