@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presentasi CVSS v4.0 &amp; CVE — FindServices</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #1d4ed8;
+    --primary-soft: #dbeafe;
+    --critical: #b91c1c;
+    --critical-bg: #fee2e2;
+    --high: #c2410c;
+    --high-bg: #ffedd5;
+    --medium: #a16207;
+    --medium-bg: #fef9c3;
+    --low: #15803d;
+    --low-bg: #dcfce7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .toolbar {
+    background: #020617;
+    color: #e2e8f0;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    border-bottom: 1px solid #1e293b;
+    flex-shrink: 0;
+  }
+  .toolbar .controls { display: flex; gap: 8px; align-items: center; }
+  .toolbar button {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .toolbar button:hover { background: #334155; }
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow: hidden;
+  }
+  .slide {
+    display: none;
+    width: min(1200px, 100%);
+    aspect-ratio: 16 / 9;
+    max-height: calc(100vh - 80px);
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    padding: 36px 46px;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .tag {
+    display: inline-block;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  h1 { font-size: 34px; line-height: 1.2; color: #0f172a; }
+  h2 { font-size: 24px; line-height: 1.25; color: #0f172a; }
+  h3 { font-size: 15px; color: #1e293b; margin-bottom: 8px; }
+  .slide-body { flex: 1; overflow-y: auto; }
+  .slide-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #64748b;
+  }
+  /* Cover slide */
+  .cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+    color: #ffffff;
+    justify-content: center;
+  }
+  .cover h1 { color: #ffffff; font-size: 38px; margin-bottom: 14px; }
+  .cover p { color: #cbd5e1; font-size: 17px; max-width: 820px; line-height: 1.5; }
+  .cover .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 34px;
+  }
+  .cover .meta-box {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .cover .meta-label { font-size: 11px; color: #93c5fd; text-transform: uppercase; font-weight: 700; }
+  .cover .meta-val { font-size: 14px; color: #fff; font-weight: 600; margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card ul { padding-left: 18px; font-size: 13px; color: #334155; line-height: 1.55; }
+  .card li { margin-bottom: 5px; }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .flow-step {
+    flex: 1;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e40af;
+  }
+  .flow-arrow { font-weight: 700; color: #64748b; }
+
+  .kpi-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .kpi-val { font-size: 30px; font-weight: 800; color: var(--primary); }
+  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td { padding: 6px 8px; border: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code {
+    font-family: Consolas, monospace;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    color: #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .b-crit { background: var(--critical-bg); color: var(--critical); border: 1px solid #fca5a5; }
+  .b-high { background: var(--high-bg); color: var(--high); border: 1px solid #fdba74; }
+  .b-med { background: var(--medium-bg); color: var(--medium); border: 1px solid #fde047; }
+  .b-low { background: var(--low-bg); color: var(--low); border: 1px solid #86efac; }
+  .b-same { background: #dcfce7; color: #166534; }
+  .b-diff { background: #e0f2fe; color: #0369a1; }
+
+  .dfd-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; height: 100%; }
+  .dfd-img-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    max-height: 410px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .dfd-img-box img { width: 100%; height: auto; object-fit: contain; max-height: 405px; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 12px; }
+  .bar-lbl { width: 52px; font-weight: 700; }
+  .bar-track { flex: 1; background: #e2e8f0; height: 18px; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
+
+  @media print {
+    body { background: #fff; overflow: visible; height: auto; }
+    .toolbar { display: none; }
+    .stage { display: block; padding: 0; }
+    .slide {
+      display: flex !important;
+      width: 100%;
+      max-height: none;
+      page-break-after: always;
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div><strong>Presentasi CVSS v4.0 &amp; CVE — FindServices</strong> · <span id="counter">Slide 1 / 10</span></div>
+  <div class="controls">
+    <button onclick="prevSlide()">← Sebelumnya</button>
+    <button onclick="nextSlide()">Berikutnya →</button>
+    <button onclick="window.print()">Cetak / Save PDF</button>
+  </div>
+</div>
+
+<div class="stage">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide cover active">
+    <div>
+      <span class="tag" style="background:rgba(255,255,255,0.18); color:#fff;">Keamanan Sistem Informasi · Latihan 3.2 v2.0</span>
+      <h1>Pemetaan Kerentanan CVSS v4.0 &amp; Padanan CVE pada Aplikasi FindServices</h1>
+      <p>Presentasi analisis keamanan berbasis DFD, penilaian Base Metrics CVSS v4.0, perbandingan dengan skor DREAD, serta verifikasi padanan CVE dunia nyata.</p>
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">Penyusun</div>
+          <div class="meta-val">Mohammad Isa (714240013)</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Objek Studi Kasus</div>
+          <div class="meta-val">FindServices Marketplace (Laravel 12)</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Sumber Data</div>
+          <div class="meta-val">TemplateLatihan_CVSS_1_v2.0.xlsx</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: DESKRIPSI APLIKASI -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">1. Deskripsi Aplikasi</span>
+        <h2>Gambaran Umum &amp; Alur Bisnis FindServices</h2>
+      </div>
+    </div>
+    <div class="slide-body">
+      <p style="font-size:14px; color:#334155; margin-bottom:14px;">
+        <strong>FindServices</strong> adalah aplikasi web <em>marketplace</em> penyedia jasa lokal terdekat berbasis geolokasi (rumus Haversine) yang memfasilitasi pemesanan jasa, negosiasi harga, komunikasi <em>real-time</em>, dan pembayaran digital.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Customer (Pelanggan)</h3>
+          <ul>
+            <li>Mencari jasa berdasarkan kategori, rating, &amp; radius jarak.</li>
+            <li>Membuat pesanan (<em>booking</em>) dengan metode Midtrans/Tunai.</li>
+            <li>Berkomunikasi via chat <em>real-time</em> &amp; memberi ulasan/rating.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2. Service Provider</h3>
+          <ul>
+            <li>Mempublikasikan profil layanan, tarif, dan galeri foto jasa.</li>
+            <li>Menentukan harga final (<em>agreed price</em>) &amp; konfirmasi pesanan.</li>
+            <li>Menerima notifikasi pesanan, pembayaran, &amp; ulasan baru.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3. Administrator</h3>
+          <ul>
+            <li>Mengelola master kategori layanan pada platform.</li>
+            <li>Meninjau laporan keluhan/pelanggaran dari pengguna.</li>
+            <li>Mengawasi operasional &amp; integritas data sistem.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-step">1. Cari Jasa<br><small>Geolokasi Haversine</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">2. Booking<br><small>Cek Kuota &amp; Jadwal</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">3. Deal Harga<br><small>Konfirmasi Provider</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">4. Pembayaran<br><small>Midtrans Snap / Tunai</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">5. Chat &amp; Review<br><small>Reverb WS &amp; Rating</small></div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>FindServices — Keamanan Sistem Informasi</span><span>Slide 2 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 3: ARSITEKTUR & RUANG LINGKUP -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">1. Deskripsi Aplikasi</span>
+        <h2>Arsitektur Teknologi &amp; Ruang Lingkup Penilaian</h2>
+      </div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <h3>Stack Teknologi Aktual (<code>composer.json</code> &amp; <code>package.json</code>)</h3>
+        <ul>
+          <li><strong>Backend:</strong> PHP <code>^8.2</code> + Laravel Framework <code>v12.69.2</code>, Sanctum <code>v4.3.3</code>.</li>
+          <li><strong>Frontend:</strong> Vue 3 (<code>^3.4.0</code>) + Inertia.js (<code>^2.0</code>) + Tailwind CSS.</li>
+          <li><strong>Database &amp; Media:</strong> MySQL (<code>findservices</code>) + Local Storage (<code>Intervention Image</code> → <code>.webp</code>).</li>
+          <li><strong>Real-time &amp; Integrasi:</strong> Laravel Reverb (<code>v1.11.1</code>, port 8080), <code>midtrans/midtrans-php</code> (<code>2.6.2</code>), <code>vinkla/hashids</code> (<code>13.0.0</code>).</li>
+          <li><strong>Perimeter:</strong> Cloudflare Tunnel (TLS termination ke <code>app</code> &amp; <code>ws.cornel.my.id</code>).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Ruang Lingkup &amp; Metodologi Audit</h3>
+        <ul>
+          <li><strong>Metode:</strong> <em>Static code review</em> &amp; audit konfigurasi <code>.env</code> secara non-destruktif (tanpa serangan aktif).</li>
+          <li><strong>Cakupan:</strong> Controller, Model, Route Web/API, Middleware, dan konfigurasi sesi/environment.</li>
+          <li><strong>Transisi dari Latihan 3.1:</strong> Dari 10 ancaman awal (<code>T-01</code>–<code>T-10</code>), sebanyak <strong>9 ancaman aktif (<code>T-01</code>–<code>T-09</code>)</strong> dinilai dengan CVSS v4.0.</li>
+          <li><strong>Status <code>T-10</code>:</strong> Sudah dimitigasi (<code>APP_DEBUG=false</code>) sehingga dikeluarkan dari penilaian aktif CVSS.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer"><span>FindServices — Keamanan Sistem Informasi</span><span>Slide 3 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 4: DFD VISUAL -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">2. Data Flow Diagram (DFD)</span>
+        <h2>Arsitektur DFD &amp; 5 Trust Boundaries FindServices</h2>
+      </div>
+    </div>
+    <div class="slide-body dfd-layout">
+      <div class="dfd-img-box">
+        <img src="../../dfd_diagram.png" alt="DFD FindServices (dfd_diagram.png)">
+      </div>
+      <div class="card">
+        <h3>5 Zona Batas Kepercayaan</h3>
+        <ul>
+          <li><strong>TB-1 (Zona Eksternal):</strong> Customer, Provider, Admin, &amp; Midtrans Gateway (trafik publik <em>untrusted</em>).</li>
+          <li><strong>TB-2 (Perimeter &amp; Ingress):</strong> Cloudflare Tunnel, Laravel Web Router (CSRF/Session), &amp; API Router.</li>
+          <li><strong>TB-3 (Core Application):</strong> Proses bisnis Laravel 12 (<code>P1.0–P9.0</code>) pada host PHP.</li>
+          <li><strong>TB-4 (Real-time WebSocket):</strong> Daemon Laravel Reverb (<code>P10.0</code>, port 8080).</li>
+          <li><strong>TB-5 (Persistent Storage):</strong> <code>D1</code> MySQL, <code>D2</code> File Disk, &amp; <code>D3</code> Laravel Logs.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Sumber: dfd_threat_modeling.html / dfd_diagram.png</span><span>Slide 4 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 5: PEMETAAN DFD KE ANCAMAN -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">2. Data Flow Diagram (DFD)</span>
+        <h2>Pemetaan Aliran Data (<code>F1–F10</code>) ke Titik Ancaman (<code>T-01</code>–<code>T-10</code>)</h2>
+      </div>
+    </div>
+    <div class="slide-body">
+      <table>
+        <thead>
+          <tr>
+            <th>Komponen / Node DFD</th>
+            <th>Aliran Data</th>
+            <th>Zona</th>
+            <th>ID Ancaman Terpetakan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>P1.0</code> Auth &amp; Profile</td><td><code>F1</code> (Auth), <code>F9</code> (DB)</td><td>TB-3 / TB-5</td><td><strong>T-06</strong> (Mass Assignment <code>role=admin</code>), <strong>T-08</strong> (Sesi plaintext di <code>D1</code>)</td></tr>
+          <tr><td><code>P2.0</code> Marketplace &amp; Search</td><td><code>F2</code> (Search Geo)</td><td>TB-3</td><td><strong>T-04</strong> (DoS Query Haversine + Upload 10MB)</td></tr>
+          <tr><td><code>P3.0</code> Service Management</td><td><code>F10</code> (Upload Media)</td><td>TB-3 / TB-5</td><td><strong>T-07</strong> (Insecure File Upload Polyglot / SVG)</td></tr>
+          <tr><td><code>P4.0</code> Booking Workflow</td><td><code>F3–F4</code> (Order/Status)</td><td>TB-3</td><td><strong>T-01</strong> (BOLA/IDOR pada <code>BookingController::updateStatus</code>)</td></tr>
+          <tr><td><code>P5.0</code> Payment Handler</td><td><code>F5–F6</code> (Snap &amp; Webhook)</td><td>TB-2 / TB-3</td><td><strong>T-03</strong> (Spoofing Webhook Callback Midtrans)</td></tr>
+          <tr><td><code>P6.0</code> Chat &amp; Messaging</td><td><code>F7</code> (Pesan Chat)</td><td>TB-3</td><td><strong>T-09</strong> (IDOR percakapan chat via Hashids)</td></tr>
+          <tr><td><code>P7.0</code> Review &amp; Rating</td><td><code>F10</code> (Review + Foto)</td><td>TB-3 / TB-5</td><td><strong>T-05</strong> (Stored XSS pada kolom ulasan / catatan)</td></tr>
+          <tr><td><code>P10.0</code> Laravel Reverb</td><td><code>F8</code> (WS Broadcast)</td><td>TB-4</td><td><strong>T-02</strong> (DoS Flooding endpoint <code>/api/test-latency</code>)</td></tr>
+          <tr><td><code>Router / D3</code> Log Storage</td><td>Error HTTP 500</td><td>TB-2 / TB-5</td><td><strong>T-10</strong> <em>[TERMITIGASI: <code>APP_DEBUG=false</code>, tidak dinilai di CVSS]</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer"><span>FindServices — Keamanan Sistem Informasi</span><span>Slide 5 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 6: RINGKASAN CVSS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">3. CVSS / Sheet CVSS_Template</span>
+        <h2>Rekapitulasi Hasil Penilaian CVSS v4.0 (Sheet <code>Ringkasan</code>)</h2>
+      </div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="kpi-card"><div class="kpi-val">9</div><div class="kpi-lbl">Total Kerentanan Ternilai</div></div>
+        <div class="kpi-card"><div class="kpi-val">6.83</div><div class="kpi-lbl">Rata-rata Skor Base CVSS</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--critical);">9.3</div><div class="kpi-lbl">Skor Base Tertinggi</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--critical);">T-06</div><div class="kpi-lbl">Ancaman Prioritas #1</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Distribusi Skor per ID Kerentanan</h3>
+          <div class="bar-row"><span class="bar-lbl">T-06</span><div class="bar-track"><div class="bar-fill" style="width:93%; background:#b91c1c;">9.3 CRITICAL</div></div></div>
+          <div class="bar-row"><span class="bar-lbl">T-02</span><div class="bar-track"><div class="bar-fill" style="width:87%; background:#c2410c;">8.7 HIGH</div></div></div>
+          <div class="bar-row"><span class="bar-lbl">T-03</span><div class="bar-track"><div class="bar-fill" style="width:82%; background:#c2410c;">8.2 HIGH</div></div></div>
+          <div class="bar-row"><span class="bar-lbl">T-08</span><div class="bar-track"><div class="bar-fill" style="width:74%; background:#ea580c;">7.4 HIGH</div></div></div>
+          <div class="bar-row"><span class="bar-lbl">T-01</span><div class="bar-track"><div class="bar-fill" style="width:71%; background:#ea580c;">7.1 HIGH</div></div></div>
+          <div class="bar-row"><span class="bar-lbl">T-04</span><div class="bar-track"><div class="bar-fill" style="width:53%; background:#ca8a04;">5.3 MED</div></div></div>
+          <div class="bar-row"><span class="bar-lbl">T-09</span><div class="bar-track"><div class="bar-fill" style="width:53%; background:#ca8a04;">5.3 MED</div></div></div>
+          <div class="bar-row"><span class="bar-lbl">T-05</span><div class="bar-track"><div class="bar-fill" style="width:51%; background:#ca8a04;">5.1 MED</div></div></div>
+          <div class="bar-row"><span class="bar-lbl">T-07</span><div class="bar-track"><div class="bar-fill" style="width:51%; background:#ca8a04;">5.1 MED</div></div></div>
+        </div>
+        <div class="card">
+          <h3>Ringkasan Kategori &amp; Perbandingan</h3>
+          <ul>
+            <li><strong>CRITICAL (9.0–10.0):</strong> 1 temuan (<code>T-06</code>)</li>
+            <li><strong>HIGH (7.0–8.9):</strong> 4 temuan (<code>T-02, T-03, T-08, T-01</code>)</li>
+            <li><strong>MEDIUM (4.0–6.9):</strong> 4 temuan (<code>T-04, T-09, T-05, T-07</code>)</li>
+            <li><strong>LOW / NONE:</strong> 0 temuan</li>
+            <li style="margin-top:8px;"><strong>Perbandingan Level DREAD vs CVSS:</strong><br>
+              <span class="badge b-same">Sama: 2 (T-03, T-08)</span> &nbsp; <span class="badge b-diff">Berbeda: 7</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Kalkulator Resmi: FIRST CVSS v4.0 Calculator</span><span>Slide 6 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 7: MATRIKS LENGKAP CVSS_TEMPLATE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">3. CVSS / Sheet CVSS_Template</span>
+        <h2>Matriks Lengkap Base Metrics &amp; Vector String (<code>T-01</code>–<code>T-09</code>)</h2>
+      </div>
+    </div>
+    <div class="slide-body">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>ID</th>
+            <th>Ringkasan Kerentanan</th>
+            <th>Vector String CVSS v4.0</th>
+            <th>Skor</th>
+            <th>Severity</th>
+            <th>DREAD</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td><strong>T-06</strong></td><td>Mass Assignment <code>role=admin</code> di <code>User.php</code></td><td><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N</code></td><td><strong>9.3</strong></td><td><span class="badge b-crit">CRITICAL</span></td><td>37 (H)</td><td><span class="badge b-diff">Berbeda</span></td></tr>
+          <tr><td><strong>2</strong></td><td><strong>T-02</strong></td><td>Flooding DoS <code>/api/test-latency</code> Reverb WS</td><td><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N</code></td><td><strong>8.7</strong></td><td><span class="badge b-high">HIGH</span></td><td>40 (C)</td><td><span class="badge b-diff">Berbeda</span></td></tr>
+          <tr><td><strong>3</strong></td><td><strong>T-03</strong></td><td>Spoofing Webhook Midtrans (<code>server_key</code> kosong)</td><td><code>CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N</code></td><td><strong>8.2</strong></td><td><span class="badge b-high">HIGH</span></td><td>39 (H)</td><td><span class="badge b-same">Sama</span></td></tr>
+          <tr><td><strong>4</strong></td><td><strong>T-08</strong></td><td>Session DB plaintext (<code>SESSION_ENCRYPT=false</code>)</td><td><code>CVSS:4.0/AV:A/AC:L/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N</code></td><td><strong>7.4</strong></td><td><span class="badge b-high">HIGH</span></td><td>34 (H)</td><td><span class="badge b-same">Sama</span></td></tr>
+          <tr><td><strong>5</strong></td><td><strong>T-01</strong></td><td>BOLA/IDOR status booking (<code>BookingController</code>)</td><td><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:H/VA:N/SC:N/SI:N/SA:N</code></td><td><strong>7.1</strong></td><td><span class="badge b-high">HIGH</span></td><td>40 (C)</td><td><span class="badge b-diff">Berbeda</span></td></tr>
+          <tr><td><strong>6</strong></td><td><strong>T-04</strong></td><td>DoS Query Haversine &amp; Upload 10MB</td><td><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N</code></td><td><strong>5.3</strong></td><td><span class="badge b-med">MEDIUM</span></td><td>38 (H)</td><td><span class="badge b-diff">Berbeda</span></td></tr>
+          <tr><td><strong>6</strong></td><td><strong>T-09</strong></td><td>IDOR percakapan chat via Hashids</td><td><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N</code></td><td><strong>5.3</strong></td><td><span class="badge b-med">MEDIUM</span></td><td>33 (H)</td><td><span class="badge b-diff">Berbeda</span></td></tr>
+          <tr><td><strong>8</strong></td><td><strong>T-05</strong></td><td>Stored XSS pada kolom ulasan &amp; catatan</td><td><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N</code></td><td><strong>5.1</strong></td><td><span class="badge b-med">MEDIUM</span></td><td>37 (H)</td><td><span class="badge b-diff">Berbeda</span></td></tr>
+          <tr><td><strong>8</strong></td><td><strong>T-07</strong></td><td>Insecure File Upload (Polyglot / SVG)</td><td><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N</code></td><td><strong>5.1</strong></td><td><span class="badge b-med">MEDIUM</span></td><td>34 (H)</td><td><span class="badge b-diff">Berbeda</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer"><span>Sheet: CVSS_Template (Kolom B–U)</span><span>Slide 7 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 8: TOP 3 & PERBANDINGAN DREAD -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">3. CVSS / Sheet CVSS_Template</span>
+        <h2>Justifikasi Top-3 Prioritas &amp; Perbedaan CVSS vs DREAD</h2>
+      </div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <h3>Mengapa Top-3 Mendapat Skor Tertinggi?</h3>
+        <ul>
+          <li><strong>#1 T-06 (9.3 CRITICAL):</strong> Eksploitasi publik tanpa login (<code>PR:N</code>) langsung mengangkat hak akses ke Admin dan merusak seluruh CIA (<code>VC:H/VI:H/VA:H</code>).</li>
+          <li><strong>#2 T-02 (8.7 HIGH):</strong> Endpoint <code>/api/test-latency</code> terbuka tanpa auth (<code>PR:N</code>) &amp; melumpuhkan daemon Reverb (<code>VA:H</code>), namun tanpa bocor/ubah data (<code>VC:N/VI:N</code>) sehingga plafonnya 8.7 High.</li>
+          <li><strong>#3 T-03 (8.2 HIGH):</strong> Mengubah status bayar jadi lunas (<code>VI:H</code>) tanpa login (<code>PR:N</code>), tetapi butuh syarat kunci server kosong (<code>AT:P</code>).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Mengapa 7 Temuan Berbeda dengan DREAD?</h3>
+        <ul>
+          <li><strong>T-06 Naik (High → Critical):</strong> DREAD teredam oleh skor Discoverability (6), sedangkan CVSS menilai penuh dampak pengambilalihan total sistem.</li>
+          <li><strong>T-01 &amp; T-02 Turun (Critical → High):</strong> <code>T-01</code> butuh akun login (<code>PR:L</code>) sehingga turun ke 7.1; <code>T-02</code> adalah DoS murni berplafon 8.7 di CVSS v4.0.</li>
+          <li><strong>T-04, T-05, T-07, T-09 Turun (High → Medium):</strong> Memerlukan login (<code>PR:L</code>), interaksi pasif korban (<code>UI:P</code> pada XSS/SVG), atau dampak terbatas (<code>VC:L/VI:L/VA:L</code>).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer"><span>FindServices — Keamanan Sistem Informasi</span><span>Slide 8 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 9: PADANAN CVE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">3. CVSS / Sheet CVSS_Template</span>
+        <h2>Pemetaan Padanan CVE Dunia Nyata (Kolom <code>W–Z</code>)</h2>
+      </div>
+    </div>
+    <div class="slide-body">
+      <p style="font-size:12.5px; color:#334155; margin-bottom:10px;">
+        <strong>Prinsip Verifikasi:</strong> CWE → NVD/OSV → verifikasi resmi di <code>cve.org</code>. FindServices adalah aplikasi kustom sehingga tidak memiliki CVE atas namanya sendiri; padanan menggunakan <strong>CVE nyata berpola serupa (<code>Sebagian</code>)</strong> atau <strong><code>Tidak ditemukan</code></strong>.
+      </p>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>CWE</th><th>CVE Padanan</th><th>Referensi Sistem Nyata</th><th>Tingkat Kecocokan</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>T-01</strong></td><td><code>CWE-639</code></td><td><code>CVE-2026-21447</code></td><td>Bagisto Laravel (&lt; 2.3.10) — IDOR reorder pesanan</td><td><strong>Sebagian</strong> (pola IDOR order Laravel sama)</td></tr>
+          <tr><td><strong>T-02</strong></td><td><code>CWE-770</code></td><td><code>CVE-2026-23538</code></td><td>Feast Feature Server — WS flooding tanpa auth/limit</td><td><strong>Sebagian</strong> (pola WS flooding tanpa auth)</td></tr>
+          <tr><td><strong>T-03</strong></td><td><code>CWE-345</code></td><td><code>CVE-2026-9832</code></td><td>Stripe WooCommerce — secret webhook kosong → lunas palsu</td><td><strong>Sebagian</strong> (pola secret kosong sangat mirip)</td></tr>
+          <tr><td><strong>T-04</strong></td><td><code>CWE-770</code></td><td><code>Tidak ditemukan</code></td><td>Ref: <code>cwe.mitre.org/data/definitions/770.html</code></td><td><strong>Tidak ditemukan</strong> (desain query Haversine lokal)</td></tr>
+          <tr><td><strong>T-05</strong></td><td><code>CWE-79</code></td><td><code>CVE-2026-105124</code></td><td>PHP WCMS — Stored XSS pada kolom komentar</td><td><strong>Sebagian</strong> (pola Stored XSS komentar PHP)</td></tr>
+          <tr><td><strong>T-06</strong></td><td><code>CWE-915</code></td><td><code>CVE-2026-54175</code></td><td>Laravel <code>backpack/crud</code> — Mass Assignment model User</td><td><strong>Sebagian</strong> (pola Mass Assignment User Laravel)</td></tr>
+          <tr><td><strong>T-07</strong></td><td><code>CWE-434</code></td><td><code>CVE-2021-37330</code></td><td>Laravel Booking Core 2.0 — upload SVG XSS</td><td><strong>Sebagian</strong> (pola upload media booking Laravel)</td></tr>
+          <tr><td><strong>T-08</strong></td><td><code>CWE-312</code></td><td><code>CVE-2026-116896</code></td><td>REDAXO — eksposur tabel sesi database plaintext</td><td><strong>Sebagian</strong> (risiko sesi DB plaintext di <code>.env</code>)</td></tr>
+          <tr><td><strong>T-09</strong></td><td><code>CWE-639</code></td><td><code>CVE-2021-48022</code></td><td>Rocket.Chat — IDOR riwayat chat tanpa otorisasi</td><td><strong>Sebagian</strong> (pola IDOR riwayat percakapan)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer"><span>Seluruh CVE terverifikasi di cve.org &amp; nvd.nist.gov</span><span>Slide 9 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 10: KESIMPULAN -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <span class="tag">4. Kesimpulan</span>
+        <h2>Kesimpulan, Rencana Mitigasi Prioritas, &amp; Catatan Kode Aktual</h2>
+      </div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <h3>Kesimpulan Utama</h3>
+        <ul>
+          <li>Dari <strong>9 kerentanan aktif</strong>, ditemukan <strong>1 CRITICAL (9.3)</strong>, <strong>4 HIGH (7.1–8.7)</strong>, dan <strong>4 MEDIUM (5.1–5.3)</strong> dengan rata-rata skor <strong>6.83</strong>.</li>
+          <li><strong>CVSS v4.0</strong> memberi pemeringkatan lebih objektif daripada DREAD dan menempatkan eskalasi privilege (<code>T-06</code>) sebagai prioritas #1.</li>
+          <li>Versi paket inti (<code>laravel/framework v12.69.2</code>, <code>reverb v1.11.1</code>) sudah aman terhadap CVE library (seperti <code>CVE-2025-27515</code> &amp; <code>CVE-2024-50347</code>); celah bersumber dari logika &amp; konfigurasi aplikasi.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Prioritas Mitigasi &amp; Klarifikasi Kode</h3>
+        <ul>
+          <li><strong>Darurat (#1–#3):</strong> Hapus <code>'role'</code> dari <code>$fillable</code> <code>User.php</code> (<code>T-06</code>); hapus/amankan <code>/api/test-latency</code> dengan <code>auth:sanctum</code> + <code>throttle</code> (<code>T-02</code>); tolak callback bila <code>MIDTRANS_SERVER_KEY</code> kosong &amp; tambah replay lock (<code>T-03</code>).</li>
+          <li><strong>Menengah:</strong> Aktifkan cek <code>auth()->id()</code> di <code>BookingController::updateStatus</code> (<code>T-01</code>), set <code>SESSION_ENCRYPT=true</code> (<code>T-08</code>), cache query Haversine (<code>T-04</code>), &amp; terapkan <code>ChatPolicy</code> (<code>T-09</code>).</li>
+          <li><strong>Catatan Audit Aktual:</strong> Vue <code>{{ }}</code> sudah auto-escape ulasan (<code>T-05</code>), gambar sudah di-<em>re-encode</em> ke <code>.webp</code> (<code>T-07</code>), dan <code>ChatController::destroy</code> sudah cek <code>sender_id</code> (<code>T-09</code>).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Terima Kasih — Tanya Jawab</span><span>Slide 10 / 10</span></div>
+  </section>
+
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  let idx = 0;
+
+  function showSlide(n) {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    counter.textContent = `Slide ${idx + 1} / ${slides.length}`;
+  }
+  function nextSlide() { showSlide(idx + 1); }
+  function prevSlide() { showSlide(idx - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+</script>
+</body>
+</html>
