@@ -1,0 +1,16 @@
+{
+  "mode": "baseline",
+  "test_case": "1C",
+  "booking_count": 50,
+  "duration_sec": 119.469,
+  "publish_duration_sec": 45,
+  "subscribed_completed": 30,
+  "auth_requests": 1500,
+  "subscribe_frames": 1500,
+  "handshake_bytes": 390000,
+  "init_subscribe_avg_ms": 40223.83,
+  "messages_delivered": 1380,
+  "L_star_msgs_per_sec": 30.6667,
+  "T_avg_latency_ms": 18,
+  "P_star_throughput": 1703.29
+}
