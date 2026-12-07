@@ -11,10 +11,10 @@ class SearchController extends Controller
 {
     public function index(Request $request)
     {
-        $query = $request->input('q');
+        $query = trim((string) $request->input('q', ''));
 
         // Jika tidak ada query, kembalikan array kosong
-        if (!$query) {
+        if ($query === '') {
             return Inertia::render('Search/Index', [
                 'services' => [],
                 'users' => [],
@@ -22,14 +22,13 @@ class SearchController extends Controller
             ]);
         }
 
-        // 1. Cari Jasa (Hanya yang Active)
-        $services = Service::where('status', 'active')
-            ->where(function($q) use ($query) {
-                $q->where('title', 'like', "%{$query}%")
-                  ->orWhere('description', 'like', "%{$query}%");
-            })
+        // 1. Cari Jasa (Hanya yang Active) menggunakan Full-Text Search & urutkan berdasarkan skor relevansi
+        $services = Service::query()
+            ->where('status', 'active')
+            ->fullTextSearch($query)
             ->with(['user', 'category', 'galleries'])
             ->withCount('reviews')
+            ->orderByDesc('relevance_score')
             ->latest()
             ->paginate(12, ['*'], 'services_page') // <--- Named Pagination
             ->withQueryString();

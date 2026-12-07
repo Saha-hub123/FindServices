@@ -14,17 +14,16 @@ class MarketplaceController extends Controller
 {
     public function index(Request $request)
     {
-        // 1. Inisialisasi Query
+        // 1. Inisialisasi Query (gunakan select eksplisit agar tidak tertimpa saat selectRaw)
         $query = Service::query()
+            ->select('services.*')
             ->with(['user', 'category', 'galleries'])
             ->withAvg('reviews', 'rating');
 
-        // A. Filter Pencarian
-        if ($request->search) {
-            $query->where(function($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->search . '%')
-                ->orWhere('description', 'like', '%' . $request->search . '%');
-            });
+        // A. Filter Pencarian (MySQL Full-Text Search + Relevance Score)
+        $searchTerm = trim((string) $request->search);
+        if ($searchTerm !== '') {
+            $query->fullTextSearch($searchTerm);
         }
 
         // B. Filter Kategori
@@ -54,17 +53,20 @@ class MarketplaceController extends Controller
             $longitude = $request->longitude;
             $radius = $request->radius ?? 10;
 
-            // Rumus Haversine
-            $query->select('*')
-                ->selectRaw(
-                    "(6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance", 
+            // Rumus Haversine (gunakan selectRaw tanpa menimpa relevance_score/withAvg)
+            $query->selectRaw(
+                    "(6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance",
                     [$latitude, $longitude, $latitude]
                 )
                 ->having('distance', '<=', $radius)
                 ->orderBy('distance', 'asc'); // Urutkan dari yang Terdekat
+        } elseif ($searchTerm !== '') {
+            // Jika ada pencarian teks tanpa filter lokasi, urutkan dari skor relevansi FTS tertinggi
+            $query->orderByDesc('relevance_score')
+                ->latest();
         } else {
-            // Jika tidak cari lokasi, urutkan dari yang Terbaru
-            $query->latest(); 
+            // Jika tidak cari lokasi maupun teks, urutkan dari yang Terbaru
+            $query->latest();
         }
 
         // Eksekusi Query
