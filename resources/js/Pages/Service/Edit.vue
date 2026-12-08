@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import TagInput from '@/Components/TagInput.vue';
 import { Head, useForm, Link } from '@inertiajs/vue3';
 import { ref, onMounted } from 'vue';
 
@@ -14,12 +15,28 @@ const newImagePreviews = ref([]);
 // State untuk gambar LAMA yang masih ada (belum dihapus)
 const existingGalleries = ref([...props.service.galleries]);
 
+const extractDurationHours = (val) => {
+    if (!val) return '';
+    const str = String(val).toLowerCase();
+    const match = str.match(/\d+/);
+    if (!match) return '';
+    const num = parseInt(match[0], 10);
+    if (isNaN(num) || num <= 0) return '';
+    if (str.includes('hari')) {
+        return String(num * 24);
+    }
+    return String(num);
+};
+
 const form = useForm({
     title: props.service.title,
     category_id: props.service.category_id,
     description: props.service.description,
+    tags: props.service.tags || '',
     price_min: props.service.price_min,
     price_max: props.service.price_max,
+    coverage_radius_km: props.service.coverage_radius_km ? String(props.service.coverage_radius_km) : '15',
+    estimated_duration: extractDurationHours(props.service.estimated_duration),
     location: props.service.location,
     latitude: props.service.latitude,
     longitude: props.service.longitude,
@@ -239,6 +256,14 @@ const parseInputCurrency = (event, field) => {
     // Gunakan helper format yang baru
     event.target.value = formatInputCurrency(rawValue);
 };
+
+// Hanya izinkan angka bulat positif tanpa koma atau titik
+const sanitizeWholeNumber = (event, field) => {
+    const digitsOnly = event.target.value.replace(/\D/g, '');
+    const normalized = digitsOnly ? String(parseInt(digitsOnly, 10)) : '';
+    form[field] = normalized === '0' ? '' : normalized;
+    event.target.value = form[field];
+};
 </script>
 
 <template>
@@ -305,9 +330,42 @@ const parseInputCurrency = (event, field) => {
 
                         </div>
 
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Radius Jangkauan Layanan (km)</label>
+                                <div class="relative">
+                                    <input type="text" inputmode="numeric" :value="form.coverage_radius_km"
+                                        @input="(e) => sanitizeWholeNumber(e, 'coverage_radius_km')" placeholder="15"
+                                        class="w-full pr-12 rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition">
+                                    <span class="absolute right-3 top-2.5 text-gray-500 text-xs font-semibold">km</span>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-1">Isi angka bulat saja, misal: 15</p>
+                                <div v-if="form.errors.coverage_radius_km" class="text-red-500 text-xs mt-1">{{ form.errors.coverage_radius_km }}</div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Estimasi Durasi Pengerjaan (Jam)</label>
+                                <div class="relative">
+                                    <input type="text" inputmode="numeric" :value="form.estimated_duration"
+                                        @input="(e) => sanitizeWholeNumber(e, 'estimated_duration')" placeholder="2"
+                                        class="w-full pr-14 rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition">
+                                    <span class="absolute right-3 top-2.5 text-gray-500 text-xs font-semibold">Jam</span>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-1">Isi angka bulat saja dalam satuan jam, misal: 2</p>
+                                <div v-if="form.errors.estimated_duration" class="text-red-500 text-xs mt-1">{{ form.errors.estimated_duration }}</div>
+                            </div>
+                        </div>
+
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Lengkap</label>
                             <textarea v-model="form.description" rows="5" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tags / Kata Kunci Keahlian</label>
+                            <TagInput v-model="form.tags" placeholder="Ketik keahlian lalu tekan Enter (misal: cuci ac)" />
+                            <p class="text-xs text-gray-400 mt-1">Tekan Enter setelah mengetik tiap tag. Klik tanda &times; pada kotak tag untuk menghapus.</p>
+                            <div v-if="form.errors.tags" class="text-red-500 text-xs mt-1">{{ form.errors.tags }}</div>
                         </div>
 
                         <div>

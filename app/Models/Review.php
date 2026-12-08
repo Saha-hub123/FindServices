@@ -15,6 +15,7 @@ class Review extends Model
     // [BARU] Auto-convert JSON ke Array
     protected $casts = [
         'images' => 'array',
+        'provider_replied_at' => 'datetime',
     ];
 
     // Relasi ke Booking asal review ini

@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { getAvatarUrl } from '@/utils/media';
 import ServiceCard from '@/Components/ServiceCard.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3'; // Tambah usePage
 import { ref, watch } from 'vue'; // Tambah watch
@@ -139,7 +140,7 @@ const formatCurrency = (val) => new Intl.NumberFormat('id-ID', { style: 'currenc
                     <div class="lg:col-span-6 lg:mb-0 mb-12">
                         
                         <div v-if="$page.props.auth.user" class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6 flex items-center gap-4">
-                            <img :src="$page.props.auth.user.avatar ? '/storage/' + $page.props.auth.user.avatar : 'https://ui-avatars.com/api/?name=' + $page.props.auth.user.name" class="h-10 w-10 rounded-full object-cover border border-gray-100">
+                            <img :src="getAvatarUrl($page.props.auth.user.avatar, $page.props.auth.user.name)" class="h-10 w-10 rounded-full object-cover border border-gray-100">
                             <Link :href="route('services.create')" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-500 py-2.5 px-4 rounded-full text-left cursor-pointer transition text-xs lg:text-sm">
                                 Apa keahlian baru Anda hari ini, {{ $page.props.auth.user.name }}?
                             </Link>
@@ -234,7 +235,7 @@ const formatCurrency = (val) => new Intl.NumberFormat('id-ID', { style: 'currenc
                                     <div v-for="provider in topProviders" :key="provider.id" class="flex items-center justify-between">
                                         
                                         <Link :href="route('profile.show', provider.hash_id)" class="flex items-center gap-2 group min-w-0">
-                                            <img :src="provider.avatar ? '/storage/' + provider.avatar : 'https://ui-avatars.com/api/?name=' + provider.name + '&background=random'" 
+                                            <img :src="getAvatarUrl(provider.avatar, provider.name)" 
                                                  class="h-9 w-9 rounded-full border border-gray-100 object-cover group-hover:opacity-80 transition">
                                             <div class="min-w-0">
                                                 <p class="text-xs font-bold text-gray-800 truncate group-hover:text-blue-600 group-hover:underline transition">

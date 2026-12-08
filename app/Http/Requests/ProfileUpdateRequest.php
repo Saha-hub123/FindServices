@@ -31,6 +31,7 @@ class ProfileUpdateRequest extends FormRequest
             'avatar' => ['nullable', 'image', 'max:10240'], // Maks 10MB
             'bio' => ['nullable', 'string', 'max:500'],
             'address' => ['nullable', 'string', 'max:255'],
+            'working_hours' => ['nullable', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:20'],
         ];
     }

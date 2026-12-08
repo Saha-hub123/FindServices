@@ -27,7 +27,8 @@ class User extends Authenticatable
         'avatar', // Baru
         'phone',  // Baru
         'bio',    // Baru
-        'address'
+        'address',
+        'working_hours',
     ];
 
     /**

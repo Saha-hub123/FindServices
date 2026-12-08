@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { getAvatarUrl } from '@/utils/media';
 import MarketplaceCard from '@/Components/MarketplaceCard.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
@@ -129,7 +130,7 @@ watch(() => props.users, (newVal) => {
                         
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             <div v-for="user in allUsers" :key="user.id" class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex items-center gap-4 transition hover:shadow-md">
-                                <img :src="user.avatar ? '/storage/' + user.avatar : 'https://ui-avatars.com/api/?name=' + user.name + '&background=random'" 
+                                <img :src="getAvatarUrl(user.avatar, user.name)" 
                                     class="h-14 w-14 rounded-full object-cover border border-gray-100">
                                 
                                 <div class="flex-1 min-w-0">

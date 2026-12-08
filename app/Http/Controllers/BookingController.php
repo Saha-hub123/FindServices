@@ -229,6 +229,7 @@ class BookingController extends Controller
         // 1. Cek Hak Akses (Opsional)
         // if (auth()->id() !== $booking->provider_id && auth()->id() !== $booking->customer_id) abort(403);
 
+        $oldStatus = $booking->status;
         $status = $request->status;
 
         // ----------------------------------------------------
@@ -299,6 +300,15 @@ class BookingController extends Controller
         else {
             $booking->update(['status' => $status]);
             $message = 'Status pesanan diperbarui menjadi ' . $status;
+        }
+
+        // Sinkronisasi total_completed_orders pada Service terkait
+        if ($oldStatus !== 'completed' && $status === 'completed') {
+            $booking->service()->increment('total_completed_orders');
+        } elseif ($oldStatus === 'completed' && $status !== 'completed') {
+            $booking->service()
+                ->where('total_completed_orders', '>', 0)
+                ->decrement('total_completed_orders');
         }
 
         // --- UPDATE NOTIFIKASI DI SINI ---
@@ -585,6 +595,46 @@ class BookingController extends Controller
         ]);
 
         return back()->with('message', 'Ulasan berhasil diperbarui!');
+    }
+
+    /**
+     * Simpan atau perbarui balasan penyedia jasa pada sebuah ulasan.
+     */
+    public function replyReview(Request $request, Review $review)
+    {
+        $review->loadMissing('service');
+        if (!$review->service || Auth::id() !== $review->service->user_id) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'provider_reply' => 'required|string|max:500',
+        ]);
+
+        $review->update([
+            'provider_reply' => trim($validated['provider_reply']),
+            'provider_replied_at' => now(),
+        ]);
+
+        return back()->with('message', 'Balasan ulasan berhasil disimpan.');
+    }
+
+    /**
+     * Hapus balasan penyedia jasa pada sebuah ulasan.
+     */
+    public function destroyReviewReply(Review $review)
+    {
+        $review->loadMissing('service');
+        if (!$review->service || Auth::id() !== $review->service->user_id) {
+            abort(403);
+        }
+
+        $review->update([
+            'provider_reply' => null,
+            'provider_replied_at' => null,
+        ]);
+
+        return back()->with('message', 'Balasan ulasan berhasil dihapus.');
     }
     
     // public function approve(Request $request, Booking $booking)

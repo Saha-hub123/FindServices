@@ -65,6 +65,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/reviews/{review}', [BookingController::class, 'destroyReview'])->name('reviews.destroy');
     // Tambahkan route ini di bawah route store/destroy review yang sudah ada
     Route::post('/reviews/{review}', [App\Http\Controllers\BookingController::class, 'updateReview'])->name('reviews.update');
+    Route::post('/reviews/{review}/reply', [BookingController::class, 'replyReview'])->name('reviews.reply');
+    Route::delete('/reviews/{review}/reply', [BookingController::class, 'destroyReviewReply'])->name('reviews.reply.destroy');
     Route::get('/bookings/{booking}/edit', [BookingController::class, 'edit'])->name('bookings.edit');
     Route::put('/bookings/{booking}', [BookingController::class, 'update'])->name('bookings.update');
     // Route untuk Request Token Midtrans
