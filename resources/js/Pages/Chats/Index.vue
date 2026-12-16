@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { getAvatarUrl } from '@/utils/media';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted, nextTick, computed, watch } from 'vue';
 
@@ -387,7 +388,7 @@ const deleteMessage = (msgId) => {
                                 :class="activeChat && activeChat.id === user.id ? 'bg-blue-50 border-l-4 border-l-blue-500' : 'border-l-4 border-l-transparent'">
                                 
                                 <div class="relative">
-                                    <img :src="user.avatar ? '/storage/' + user.avatar : 'https://ui-avatars.com/api/?name=' + user.name" 
+                                    <img :src="getAvatarUrl(user.avatar, user.name)" 
                                         class="h-10 w-10 rounded-full shadow-sm object-cover" 
                                         alt="Avatar">
                                     
@@ -423,7 +424,7 @@ const deleteMessage = (msgId) => {
                                 <Link :href="route('chats.index')" class="md:hidden mr-3 text-gray-500"><i class="fas fa-arrow-left text-lg"></i></Link>
                                 <div class="relative">
                                     <Link :href="route('profile.show', activeChat.hash_id)" class="relative cursor-pointer">
-                                        <img :src="activeChat.avatar ? '/storage/' + activeChat.avatar : 'https://ui-avatars.com/api/?name=' + activeChat.name" class="h-10 w-10 rounded-full group-hover:opacity-80 transition object-cover group-hover:ring-4 group-hover:ring-blue-100" alt="Avatar">
+                                        <img :src="getAvatarUrl(activeChat.avatar, activeChat.name)" class="h-10 w-10 rounded-full group-hover:opacity-80 transition object-cover group-hover:ring-4 group-hover:ring-blue-100" alt="Avatar">
                                         <span v-if="isUserOnline(activeChat.id)" class="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full ring-2 ring-white bg-green-500"></span>
                                     </Link>
                                     <span v-if="isUserOnline(activeChat.id)" class="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full ring-2 ring-white bg-green-500"></span>

@@ -1,23 +1,30 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { getAvatarUrl } from '@/utils/media';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 const user = usePage().props.auth.user;
 
+const workingHoursPresets = [
+    'Senin - Jumat: 08:00 - 17:00 WIB',
+    'Senin - Sabtu: 09:00 - 18:00 WIB',
+    'Setiap Hari: 08:00 - 20:00 WIB',
+    'Fleksibel (Respon Cepat < 1 Jam)',
+];
+
 const form = useForm({
     name: user.name,
     bio: user.bio || '',
     address: user.address || '',
+    working_hours: user.working_hours || '',
     avatar: null, // Untuk file upload
     _method: 'PATCH' // Trik untuk upload file di Laravel via Inertia
 });
 
 // 2. Setup Preview Awal
 // Jika user punya avatar, pakai itu. Jika tidak, pakai UI Avatars.
-const initialAvatar = user.avatar 
-    ? `/storage/${user.avatar}` 
-    : `https://ui-avatars.com/api/?name=${user.name}&background=random`;
+const initialAvatar = getAvatarUrl(user.avatar, user.name);
 
 const avatarPreview = ref(initialAvatar);
 
@@ -101,6 +108,23 @@ const submit = () => {
                                     <label class="block text-sm font-medium text-gray-700 mb-1">Alamat Utama</label>
                                     <input v-model="form.address" type="text" placeholder="Kota, Provinsi" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
                                     <div v-if="form.errors.address" class="text-red-500 text-xs mt-1">{{ form.errors.address }}</div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Jam Operasional Kerja</label>
+                                    <input v-model="form.working_hours" type="text" maxlength="100" placeholder="Contoh: Senin - Jumat: 08:00 - 17:00 WIB" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                                    <div class="flex flex-wrap gap-1.5 mt-2">
+                                        <button
+                                            v-for="preset in workingHoursPresets"
+                                            :key="preset"
+                                            type="button"
+                                            @click="form.working_hours = preset"
+                                            class="text-xs px-2.5 py-1 rounded-md border border-gray-200 bg-gray-50 text-gray-600 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition"
+                                        >
+                                            {{ preset }}
+                                        </button>
+                                    </div>
+                                    <div v-if="form.errors.working_hours" class="text-red-500 text-xs mt-1">{{ form.errors.working_hours }}</div>
                                 </div>
 
                                 <div class="pt-4 border-t border-gray-100 flex justify-end">

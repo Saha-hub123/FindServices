@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { getAvatarUrl } from '@/utils/media';
 import { Head, Link, useForm, router, usePage } from '@inertiajs/vue3';
 import { onMounted, onUnmounted, ref, watch, nextTick, computed } from 'vue'; // Pastikan nextTick & watch diimport
 import axios from 'axios'; // Kita butuh axios untuk request token on-demand
@@ -217,6 +218,44 @@ const updateReview = () => {
         },
         forceFormData: true
     });
+};
+
+// --- LOGIC BALASAN PROVIDER ---
+const isReplyingReview = ref(false);
+const replyForm = useForm({
+    provider_reply: '',
+});
+
+const startReplyReview = () => {
+    replyForm.provider_reply = props.booking.review?.provider_reply || '';
+    replyForm.clearErrors();
+    isReplyingReview.value = true;
+};
+
+const cancelReplyReview = () => {
+    isReplyingReview.value = false;
+    replyForm.reset();
+    replyForm.clearErrors();
+};
+
+const submitReplyReview = () => {
+    replyForm.post(route('reviews.reply', props.booking.review.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            isReplyingReview.value = false;
+        },
+    });
+};
+
+const deleteReplyReview = () => {
+    if (confirm('Yakin ingin menghapus balasan ulasan ini?')) {
+        router.delete(route('reviews.reply.destroy', props.booking.review.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                isReplyingReview.value = false;
+            },
+        });
+    }
 };
 
 // Helper
@@ -537,6 +576,56 @@ const closeLightbox = () => {
                                     <div v-for="(img, idx) in booking.review.images" :key="idx" class="relative group">
                                         <img :src="'/storage/' + img" class="h-20 w-20 object-cover rounded-lg border border-gray-200 cursor-pointer hover:scale-105 transition" @click="openLightbox('/storage/' + img)">
                                     </div>
+                                </div>
+
+                                <!-- Balasan Penyedia Jasa -->
+                                <div v-if="booking.review.provider_reply && !isReplyingReview" class="mt-4 pl-4 border-l-2 border-blue-400 bg-blue-50/60 rounded-r-lg p-3">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <span class="text-xs font-bold text-blue-800 flex items-center gap-1.5">
+                                            <i class="fas fa-reply fa-flip-horizontal"></i> Balasan Penyedia Jasa
+                                        </span>
+                                        <div class="flex items-center gap-3">
+                                            <span v-if="booking.review.provider_replied_at" class="text-[11px] text-gray-400">
+                                                {{ formatDate(booking.review.provider_replied_at) }}
+                                            </span>
+                                            <template v-if="isProvider">
+                                                <button type="button" @click="startReplyReview" class="text-xs font-bold text-blue-600 hover:underline">
+                                                    Edit
+                                                </button>
+                                                <button type="button" @click="deleteReplyReview" class="text-xs font-bold text-red-500 hover:underline">
+                                                    Hapus
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-700 leading-relaxed">{{ booking.review.provider_reply }}</p>
+                                </div>
+
+                                <!-- Form Balas Ulasan (Khusus Provider) -->
+                                <div v-if="isProvider && (!booking.review.provider_reply || isReplyingReview)" class="mt-4 bg-white border border-gray-200 rounded-lg p-3">
+                                    <form @submit.prevent="submitReplyReview">
+                                        <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                                            {{ booking.review.provider_reply ? 'Edit Balasan Anda' : 'Balas Ulasan Pelanggan' }}
+                                        </label>
+                                        <textarea
+                                            v-model="replyForm.provider_reply"
+                                            rows="2"
+                                            maxlength="500"
+                                            placeholder="Tulis balasan terima kasih atau tanggapan Anda..."
+                                            class="w-full rounded-lg border-gray-300 text-sm focus:ring-blue-500 focus:border-blue-500 mb-2"
+                                        ></textarea>
+                                        <div v-if="replyForm.errors.provider_reply" class="text-red-500 text-xs mb-2">
+                                            {{ replyForm.errors.provider_reply }}
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button type="submit" :disabled="replyForm.processing" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 disabled:opacity-50 text-xs">
+                                                {{ booking.review.provider_reply ? 'Simpan Balasan' : 'Kirim Balasan' }}
+                                            </button>
+                                            <button v-if="isReplyingReview" type="button" @click="cancelReplyReview" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 text-xs">
+                                                Batal
+                                            </button>
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
 
@@ -956,9 +1045,7 @@ const closeLightbox = () => {
 
                                 <Link
                                     :href="route('profile.show', isProvider ? booking.customer.hash_id : booking.provider.hash_id)">
-                                    <img :src="(isProvider ? booking.customer.avatar : booking.provider.avatar)
-                                        ? '/storage/' + (isProvider ? booking.customer.avatar : booking.provider.avatar)
-                                        : 'https://ui-avatars.com/api/?name=' + (isProvider ? booking.customer.name : booking.provider.name) + '&background=random'"
+                                    <img :src="getAvatarUrl(isProvider ? booking.customer.avatar : booking.provider.avatar, isProvider ? booking.customer.name : booking.provider.name)"
                                         class="h-10 w-10 rounded-full border border-gray-200 object-cover hover:ring-4 hover:ring-blue-100 transition">
                                 </Link>
 

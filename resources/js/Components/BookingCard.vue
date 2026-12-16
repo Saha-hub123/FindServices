@@ -1,5 +1,6 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
+import { getAvatarUrl } from '@/utils/media';
 import { computed } from 'vue';
 
 const props = defineProps({
@@ -144,7 +145,7 @@ const getPaymentLabel = (status) => {
                             <template v-if="type === 'customer' || (type === 'history' && booking.customer_id === authUserId)">
                                 <p class="text-sm text-gray-600 mr-1">Provider:</p>
                                 <Link :href="route('profile.show', booking.provider.hash_id)" class="flex items-center group/profile">
-                                    <img :src="booking.provider.avatar ? '/storage/' + booking.provider.avatar : 'https://ui-avatars.com/api/?name=' + booking.provider.name + '&background=random'" 
+                                    <img :src="getAvatarUrl(booking.provider.avatar, booking.provider.name)" 
                                          class="h-6 w-6 rounded-full object-cover border border-gray-200 mr-1 transition group-hover/profile:opacity-80" alt="Prov">
                                     <span class="text-sm font-medium text-gray-700 truncate group-hover/profile:text-blue-600 group-hover/profile:underline transition">
                                         {{ booking.provider.name }}
@@ -155,7 +156,7 @@ const getPaymentLabel = (status) => {
                             <template v-else>
                                 <p class="text-sm text-gray-600 mr-1">Customer:</p>
                                 <Link :href="route('profile.show', booking.customer.hash_id)" class="flex items-center group/profile">
-                                    <img :src="booking.customer.avatar ? '/storage/' + booking.customer.avatar : 'https://ui-avatars.com/api/?name=' + booking.customer.name + '&background=random'" 
+                                    <img :src="getAvatarUrl(booking.customer.avatar, booking.customer.name)" 
                                          class="h-6 w-6 rounded-full object-cover border border-gray-200 mr-1 transition group-hover/profile:opacity-80" alt="Cust">
                                     <span class="text-sm font-medium text-gray-700 truncate group-hover/profile:text-blue-600 group-hover/profile:underline transition">
                                         {{ booking.customer.name }}

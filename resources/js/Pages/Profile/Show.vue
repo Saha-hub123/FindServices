@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { getAvatarUrl } from '@/utils/media';
 import MarketplaceCard from '@/Components/MarketplaceCard.vue';
 import ServiceCard from '@/Components/ServiceCard.vue';
 import { Head, Link } from '@inertiajs/vue3';
@@ -100,7 +101,7 @@ const closeLightbox = () => {
                     <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10">
                         
                         <div class="shrink-0 relative group cursor-zoom-in" 
-                            @click="openLightbox(user.avatar ? '/storage/' + user.avatar : 'https://ui-avatars.com/api/?name=' + user.name + '&background=random&size=150')">
+                            @click="openLightbox(getAvatarUrl(user.avatar, user.name, 150))">
                             
                             <div class="h-24 w-24 md:h-36 md:w-36 rounded-full overflow-hidden relative transition-all duration-300 ease-out
                                         ring-2 ring-gray-200 ring-offset-2 
@@ -108,7 +109,7 @@ const closeLightbox = () => {
                                         shadow-sm group-hover:shadow-xl">
                                 
                                 <img 
-                                    :src="user.avatar ? '/storage/' + user.avatar : 'https://ui-avatars.com/api/?name=' + user.name + '&background=random&size=150'" 
+                                    :src="getAvatarUrl(user.avatar, user.name, 150)" 
                                     alt="Profile Photo" 
                                     class="h-full w-full rounded-full object-cover transition-transform duration-500 group-hover:scale-110"
                                 >
@@ -160,6 +161,9 @@ const closeLightbox = () => {
                                 <p class="whitespace-pre-line mt-1">{{ user.bio || 'Belum ada bio. Tulis sesuatu tentang keahlian Anda!' }}</p>
                                 <p v-if="user.address" class="text-gray-500 mt-2 flex items-center justify-center md:justify-start">
                                     <i class="fas fa-map-marker-alt mr-1.5 text-red-500"></i> {{ user.address }}
+                                </p>
+                                <p v-if="user.working_hours" class="text-emerald-700 font-medium mt-1.5 flex items-center justify-center md:justify-start">
+                                    <i class="far fa-clock mr-1.5"></i> {{ user.working_hours }}
                                 </p>
                             </div>
 
@@ -244,7 +248,7 @@ const closeLightbox = () => {
                             
                             <div class="flex justify-between items-start mb-3">
                                 <Link :href="route('profile.show', review.user.hash_id)" class="flex items-center gap-3 group">
-                                    <img :src="review.user.avatar ? '/storage/' + review.user.avatar : 'https://ui-avatars.com/api/?name=' + review.user.name" 
+                                    <img :src="getAvatarUrl(review.user.avatar, review.user.name)" 
                                         class="h-10 w-10 rounded-full object-cover border border-gray-100 group-hover:opacity-80 transition">
                                     <div>
                                         <p class="text-sm font-bold text-gray-800 group-hover:text-blue-600 group-hover:underline transition">{{ review.user.name }}</p>
@@ -268,6 +272,18 @@ const closeLightbox = () => {
                                         @click="openLightbox('/storage/' + img)"
                                         title="Lihat foto penuh">
                                 </div>
+                            </div>
+
+                            <div v-if="review.provider_reply" class="mb-3 ml-3 pl-3 border-l-2 border-blue-400 bg-blue-50/50 rounded-r-lg p-2.5">
+                                <div class="flex items-center justify-between gap-2 mb-0.5">
+                                    <span class="text-xs font-bold text-blue-800">
+                                        <i class="fas fa-reply fa-flip-horizontal mr-1"></i> Balasan {{ user.name }}
+                                    </span>
+                                    <span v-if="review.provider_replied_at" class="text-[10px] text-gray-400">
+                                        {{ formatDate(review.provider_replied_at) }}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-gray-700 leading-relaxed">{{ review.provider_reply }}</p>
                             </div>
 
                             <div class="bg-gray-50 p-2.5 rounded-lg flex items-center gap-3 border border-gray-100">

@@ -42,8 +42,8 @@ class ProfileController extends Controller
 
         // 1. Handle Avatar Upload
         if ($request->hasFile('avatar')) {
-            // A. Hapus avatar lama jika ada
-            if ($user->avatar) {
+            // A. Hapus avatar lama jika ada di storage lokal
+            if ($user->avatar && !str_starts_with($user->avatar, 'http')) {
                 Storage::disk('public')->delete($user->avatar);
             }
 
@@ -136,7 +136,7 @@ class ProfileController extends Controller
 
         // 3. [BARU] Review DIBERIKAN (Kita ke Orang lain)
         $givenReviews = \App\Models\Review::where('user_id', $user->id)
-            ->with(['service.user', 'service.galleries']) // Load Service & Providernya
+            ->with(['service.user', 'service.galleries','booking']) // Load Service & Providernya
             ->latest()
             ->paginate(12, ['*'], 'given_reviews_page') // Named Pagination
             ->withQueryString();

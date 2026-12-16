@@ -26,7 +26,8 @@ class ServiceController extends Controller
             'user', 
             'category', 
             'galleries', 
-            'reviews.user'
+            'reviews.user',
+            'reviews.booking'
         ]);
 
         // Hitung statistik tambahan
@@ -54,11 +55,14 @@ class ServiceController extends Controller
             'title' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'description' => 'required|string',
+            'tags' => 'nullable|string|max:1000',
             'price_min' => 'required|numeric|min:0',
             'price_max' => 'required|numeric|gte:price_min', // Max tidak boleh lebih kecil dari Min
             'location' => 'required|string', // Alamat teks
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
+            'coverage_radius_km' => 'nullable|integer|min:1|max:500',
+            'estimated_duration' => 'nullable|integer|min:1|max:10000',
             'images' => 'required|array|min:1', // Wajib minimal 1 foto
             'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240'
         ]);
@@ -73,11 +77,16 @@ class ServiceController extends Controller
                 'slug' => $slug,
                 'category_id' => $validated['category_id'],
                 'description' => $validated['description'],
+                'tags' => $this->normalizeTags($validated['tags'] ?? null),
                 'price_min' => $validated['price_min'],
                 'price_max' => $validated['price_max'],
                 'location' => $validated['location'],
                 'latitude' => $validated['latitude'],
                 'longitude' => $validated['longitude'],
+                'coverage_radius_km' => (int) ($validated['coverage_radius_km'] ?? 15),
+                'estimated_duration' => !empty($validated['estimated_duration'])
+                    ? ((int) $validated['estimated_duration']) . ' jam'
+                    : null,
                 'status' => 'active', // Langsung aktif atau pending terserah Anda
             ]);
 
@@ -133,11 +142,14 @@ class ServiceController extends Controller
             'title' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'description' => 'required|string',
+            'tags' => 'nullable|string|max:1000',
             'price_min' => 'required|numeric|min:0',
             'price_max' => 'required|numeric|gte:price_min',
             'location' => 'required|string',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
+            'coverage_radius_km' => 'nullable|integer|min:1|max:500',
+            'estimated_duration' => 'nullable|integer|min:1|max:10000',
             // Gambar baru opsional saat edit
             'new_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             // Array ID gambar lama yang ingin dihapus
@@ -156,11 +168,16 @@ class ServiceController extends Controller
                 'slug' => $slug,
                 'category_id' => $validated['category_id'],
                 'description' => $validated['description'],
+                'tags' => $this->normalizeTags($validated['tags'] ?? null),
                 'price_min' => $validated['price_min'],
                 'price_max' => $validated['price_max'],
                 'location' => $validated['location'],
                 'latitude' => $validated['latitude'],
                 'longitude' => $validated['longitude'],
+                'coverage_radius_km' => (int) ($validated['coverage_radius_km'] ?? $service->coverage_radius_km ?? 15),
+                'estimated_duration' => !empty($validated['estimated_duration'])
+                    ? ((int) $validated['estimated_duration']) . ' jam'
+                    : null,
             ]);
 
             // 2. Hapus Gambar Lama yang dipilih user
@@ -268,5 +285,30 @@ class ServiceController extends Controller
         $service->update(['status' => $newStatus]);
 
         return back()->with('message', 'Status jasa berhasil diperbarui.');
+    }
+
+    /**
+     * Rapikan tag dipisahkan koma dan hilangkan duplikat.
+     */
+    private function normalizeTags(?string $rawTags): ?string
+    {
+        if (!$rawTags) {
+            return null;
+        }
+
+        $unique = [];
+        foreach (explode(',', $rawTags) as $tag) {
+            $trimmed = trim($tag);
+            if ($trimmed === '') {
+                continue;
+            }
+
+            $key = mb_strtolower($trimmed);
+            if (!array_key_exists($key, $unique)) {
+                $unique[$key] = $trimmed;
+            }
+        }
+
+        return empty($unique) ? null : implode(', ', array_values($unique));
     }
 }

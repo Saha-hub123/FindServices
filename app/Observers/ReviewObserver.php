@@ -17,15 +17,17 @@ class ReviewObserver
         $service = Service::find($serviceId);
 
         if ($service) {
-            // 2. Hitung rata-rata dari tabel reviews
-            // avg() otomatis mengabaikan soft deleted records
+            // 2. Hitung rata-rata dan jumlah ulasan dari tabel reviews
+            // avg() dan count() otomatis mengabaikan soft deleted records
             $newAvg = $service->reviews()->avg('rating');
+            $totalReviews = $service->reviews()->count();
 
-            // 3. Update kolom rating_avg (jika null/kosong jadikan 0)
+            // 3. Update kolom rating_avg (jika null/kosong jadikan 0) dan total_reviews
             $service->rating_avg = $newAvg ?? 0;
-            
+            $service->total_reviews = $totalReviews;
+
             // 4. Simpan tanpa mengubah updated_at (opsional, biar 'clean')
-            $service->saveQuietly(); 
+            $service->saveQuietly();
         }
     }
 

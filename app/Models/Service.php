@@ -14,18 +14,29 @@ class Service extends Model
 
     // Menentukan kolom mana saja yang boleh diisi secara massal (create/update)
     protected $fillable = [
-        'user_id',      // ID Pemilik Jasa
-        'category_id',  // ID Kategori
-        'title',        // Judul Jasa
-        'description',  // Deskripsi
-        'price_min',    // Harga Terendah
-        'price_max',    // Harga Tertinggi
-        'location',     // Alamat Teks
-        'latitude',     // Koordinat Map (Baru)
-        'longitude',    // Koordinat Map (Baru)
-        'status',       // active/inactive/pending
-        'rating_avg',    // Rata-rata rating (opsional, jika ingin bisa diupdate langsung)
+        'user_id',                // ID Pemilik Jasa
+        'category_id',            // ID Kategori
+        'title',                  // Judul Jasa
+        'description',            // Deskripsi
+        'tags',                   // Kata Kunci Keahlian (comma-separated)
+        'price_min',              // Harga Terendah
+        'price_max',              // Harga Tertinggi
+        'location',               // Alamat Teks
+        'latitude',               // Koordinat Map (Baru)
+        'longitude',              // Koordinat Map (Baru)
+        'coverage_radius_km',     // Radius Jangkauan Layanan (km)
+        'estimated_duration',     // Estimasi Durasi Pengerjaan
+        'status',                 // active/inactive/pending
+        'rating_avg',             // Rata-rata rating (opsional, jika ingin bisa diupdate langsung)
+        'total_completed_orders', // Total pesanan selesai
+        'total_reviews',          // Total ulasan aktif
         'slug',
+    ];
+
+    protected $casts = [
+        'coverage_radius_km' => 'integer',
+        'total_completed_orders' => 'integer',
+        'total_reviews' => 'integer',
     ];
 
     // Relasi: Dimiliki oleh User (Provider)

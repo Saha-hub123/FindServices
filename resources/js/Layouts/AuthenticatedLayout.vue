@@ -1,5 +1,6 @@
 <script setup>
 import { ref, nextTick, onMounted, computed, watch, onUnmounted } from 'vue';
+import { getAvatarUrl } from '@/utils/media';
 import Dropdown from '@/Components/Dropdown.vue';
 import FlashMessage from '@/Components/FlashMessage.vue'; // <--- Import Komponen Baru
 import DropdownLink from '@/Components/DropdownLink.vue';
@@ -369,7 +370,7 @@ const markAllRead = () => {
                                     <template #trigger>
                                         <button type="button" class="flex items-center focus:outline-none group">
                                             <div class="h-10 w-10 rounded-full overflow-hidden border border-gray-300 hover:opacity-90 transition">
-                                                <img :src="$page.props.auth.user.avatar ? '/storage/' + $page.props.auth.user.avatar : 'https://ui-avatars.com/api/?name=' + $page.props.auth.user.name + '&background=random'" alt="Avatar" class="h-full w-full object-cover">
+                                                <img :src="getAvatarUrl($page.props.auth.user.avatar, $page.props.auth.user.name)" alt="Avatar" class="h-full w-full object-cover">
                                             </div>
                                         </button>
                                     </template>
@@ -470,7 +471,7 @@ const markAllRead = () => {
                         <div class="pt-4 pb-2 border-b border-gray-100 bg-gray-50">
                             <div class="px-4 flex items-center">
                                 <div class="shrink-0">
-                                    <img :src="$page.props.auth.user.avatar ? '/storage/' + $page.props.auth.user.avatar : 'https://ui-avatars.com/api/?name=' + $page.props.auth.user.name + '&background=random'"
+                                    <img :src="getAvatarUrl($page.props.auth.user.avatar, $page.props.auth.user.name)"
                                         alt="Avatar" class="h-10 w-10 rounded-full object-cover border border-gray-300">
                                 </div>
                                 <div class="ml-3">

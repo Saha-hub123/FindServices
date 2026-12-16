@@ -1,12 +1,71 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { getAvatarUrl } from '@/utils/media';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 
 const props = defineProps({
     service: Object,
     auth_user_id: Number
 });
+
+const isServiceOwner = computed(() => {
+    return props.auth_user_id && props.service.user_id === props.auth_user_id;
+});
+
+const tagList = computed(() => {
+    if (!props.service.tags) return [];
+    return String(props.service.tags)
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter(Boolean);
+});
+
+const displayReviewsCount = computed(() => {
+    return props.service.total_reviews ?? props.service.reviews?.length ?? 0;
+});
+
+const displayOrdersCount = computed(() => {
+    return Math.max(props.service.total_completed_orders ?? 0, props.service.bookings_count ?? 0);
+});
+
+// State untuk balasan ulasan oleh pemilik jasa
+const activeReplyReviewId = ref(null);
+const replyForm = useForm({
+    provider_reply: '',
+});
+
+const openReplyForm = (review) => {
+    activeReplyReviewId.value = review.id;
+    replyForm.provider_reply = review.provider_reply || '';
+    replyForm.clearErrors();
+};
+
+const closeReplyForm = () => {
+    activeReplyReviewId.value = null;
+    replyForm.reset();
+    replyForm.clearErrors();
+};
+
+const submitReply = (reviewId) => {
+    replyForm.post(route('reviews.reply', reviewId), {
+        preserveScroll: true,
+        onSuccess: () => closeReplyForm(),
+    });
+};
+
+const deleteReply = (reviewId) => {
+    if (confirm('Yakin ingin menghapus balasan ulasan ini?')) {
+        router.delete(route('reviews.reply.destroy', reviewId), {
+            preserveScroll: true,
+            onSuccess: () => {
+                if (activeReplyReviewId.value === reviewId) {
+                    closeReplyForm();
+                }
+            },
+        });
+    }
+};
 
 // State untuk toggle deskripsi
 const isDescExpanded = ref(false);
@@ -192,19 +251,33 @@ const closeLightbox = () => {
                                     </div>
                                 </div>
 
-                                <div class="flex items-center text-sm text-gray-600 gap-6 border-y border-gray-100 py-4 lg:mb-6">
+                                <div class="flex flex-wrap items-center text-sm text-gray-600 gap-x-5 gap-y-2 border-y border-gray-100 py-4 lg:mb-6">
                                     <div class="flex items-center">
                                         <i class="fas fa-star text-yellow-400 mr-1.5 text-lg"></i>
                                         <span class="font-bold text-gray-900 mr-1 text-lg">{{
                                             Number(service.rating_avg || 0).toFixed(1) }}</span>
-                                        <span class="text-gray-500">({{ service.reviews.length }} Ulasan)</span>
+                                        <span class="text-gray-500">({{ displayReviewsCount }} Ulasan)</span>
                                     </div>
                                     <div class="h-4 w-px bg-gray-300"></div>
                                     <div class="flex items-center">
                                         <i class="fas fa-shopping-bag text-gray-400 mr-2"></i>
-                                        <span class="font-bold text-gray-900 mr-1">{{ service.bookings_count }}x</span>
-                                        <span>Dipesan</span>
+                                        <span class="font-bold text-gray-900 mr-1">{{ displayOrdersCount }}x</span>
+                                        <span>Selesai</span>
                                     </div>
+                                    <template v-if="service.coverage_radius_km">
+                                        <div class="h-4 w-px bg-gray-300"></div>
+                                        <div class="flex items-center">
+                                            <i class="fas fa-broadcast-tower text-blue-500 mr-2"></i>
+                                            <span>Jangkauan <strong class="text-gray-900">{{ service.coverage_radius_km }} km</strong></span>
+                                        </div>
+                                    </template>
+                                    <template v-if="service.estimated_duration">
+                                        <div class="h-4 w-px bg-gray-300"></div>
+                                        <div class="flex items-center">
+                                            <i class="far fa-clock text-emerald-500 mr-2"></i>
+                                            <span>Estimasi <strong class="text-gray-900">{{ service.estimated_duration }}</strong></span>
+                                        </div>
+                                    </template>
                                 </div>
 
                                 <div class="lg:hidden py-4 mb-2 border-b">
@@ -263,6 +336,20 @@ const closeLightbox = () => {
                                     </button>
                                 </div>
 
+                                <div v-if="tagList.length > 0" class="mt-6 pt-5 border-t border-gray-100">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2.5">Keahlian / Tags</h4>
+                                    <div class="flex flex-wrap gap-2">
+                                        <Link
+                                            v-for="(tag, idx) in tagList"
+                                            :key="idx"
+                                            :href="route('marketplace.index', { search: tag })"
+                                            class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition"
+                                        >
+                                            #{{ tag }}
+                                        </Link>
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
 
@@ -293,8 +380,11 @@ const closeLightbox = () => {
                                     </div>
                                 </div>
 
-                                <div class="p-3 bg-gray-50 text-xs text-gray-500 text-center border-t border-gray-100">
-                                    <i class="fas fa-map-pin mr-1"></i> {{ service.location }}
+                                <div class="p-3 bg-gray-50 text-xs text-gray-500 text-center border-t border-gray-100 space-y-1">
+                                    <div><i class="fas fa-map-pin mr-1"></i> {{ service.location }}</div>
+                                    <div v-if="service.coverage_radius_km" class="text-blue-600 font-semibold">
+                                        <i class="fas fa-broadcast-tower mr-1"></i> Radius Layanan: {{ service.coverage_radius_km }} km
+                                    </div>
                                 </div>
                             </div>
                         
@@ -302,12 +392,15 @@ const closeLightbox = () => {
                             <h3 class="font-bold text-gray-900 text-lg mb-4">Tentang Penyedia Jasa</h3>
                             <div class="flex items-start md:items-center gap-4">
                                 <Link :href="route('profile.show', service.user.hash_id)">
-                                <img :src="service.user.avatar ? '/storage/' + service.user.avatar : 'https://ui-avatars.com/api/?name=' + service.user.name + '&background=random'" 
+                                <img :src="getAvatarUrl(service.user.avatar, service.user.name)" 
                                      class="h-16 w-16 rounded-full border border-gray-200 object-cover hover:ring-4 hover:ring-blue-100">
                                 </Link>
                                 <div class="flex-1">
                                     <Link :href="route('profile.show', service.user.hash_id)" class="font-bold text-gray-900 text-lg hover:text-gray-600 transition">{{ service.user.name }}</Link>
-                                    <p class="text-sm text-gray-500 mb-2">Bergabung sejak {{ new Date(service.user.created_at).getFullYear() }}</p>
+                                    <p class="text-sm text-gray-500 mb-1">Bergabung sejak {{ new Date(service.user.created_at).getFullYear() }}</p>
+                                    <p v-if="service.user.working_hours" class="text-xs text-emerald-700 font-semibold mb-2 flex items-center gap-1.5">
+                                        <i class="far fa-clock"></i> {{ service.user.working_hours }}
+                                    </p>
                                     <p class="text-gray-600 text-sm italic truncate lg:max-w-[500px] max-w-[250px]">
                                         "{{ service.user.bio || 'Penyedia jasa ini belum menambahkan bio.' }}"
                                     </p>
@@ -321,7 +414,7 @@ const closeLightbox = () => {
                         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                             <h3 class="font-bold text-gray-900 text-lg mb-6 flex items-center">
                                 Ulasan Pengguna 
-                                <span class="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">{{ service.reviews.length }}</span>
+                                <span class="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">{{ displayReviewsCount }}</span>
                             </h3>
 
                             <div v-if="service.reviews.length > 0" class="space-y-6">
@@ -331,7 +424,7 @@ const closeLightbox = () => {
             
                                         <div class="flex items-center gap-2">
                                             <Link :href="route('profile.show', review.user.hash_id)" class="flex items-center gap-2 group">
-                                                <img :src="review.user.avatar ? '/storage/' + review.user.avatar : 'https://ui-avatars.com/api/?name=' + review.user.name + '&background=random'" 
+                                                <img :src="getAvatarUrl(review.user.avatar, review.user.name)" 
                                                     class="h-8 w-8 rounded-full object-cover border border-gray-200 group-hover:opacity-80 transition"
                                                     alt="User Avatar">
                                                 <span class="font-semibold text-sm text-gray-900 group-hover:text-gray-600 group-hover:underline transition">
@@ -343,7 +436,7 @@ const closeLightbox = () => {
                                         </div>
 
                                         <div v-if="$page.props.auth.user && review.user_id === $page.props.auth.user.id">
-                                            <Link :href="route('bookings.show', review.booking_id)" 
+                                            <Link :href="route('bookings.show', review.booking.hash_id)" 
                                                 class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
                                                 <i class="fas fa-pencil-alt"></i> Edit Ulasan
                                             </Link>
@@ -366,6 +459,61 @@ const closeLightbox = () => {
                                                 @click="openLightbox('/storage/' + img)"
                                                 title="Lihat foto penuh">
                                         </div>
+                                    </div>
+
+                                    <!-- Balasan Penyedia Jasa -->
+                                    <div v-if="review.provider_reply && activeReplyReviewId !== review.id" class="mt-3 ml-4 pl-4 border-l-2 border-blue-400 bg-blue-50/50 rounded-r-lg p-3">
+                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                            <span class="text-xs font-bold text-blue-800 flex items-center gap-1.5">
+                                                <i class="fas fa-reply fa-flip-horizontal"></i> Balasan Penyedia Jasa
+                                            </span>
+                                            <div class="flex items-center gap-2">
+                                                <span v-if="review.provider_replied_at" class="text-[11px] text-gray-400">
+                                                    {{ formatDate(review.provider_replied_at) }}
+                                                </span>
+                                                <template v-if="isServiceOwner">
+                                                    <button type="button" @click="openReplyForm(review)" class="text-xs font-semibold text-blue-600 hover:underline">
+                                                        Edit
+                                                    </button>
+                                                    <button type="button" @click="deleteReply(review.id)" class="text-xs font-semibold text-red-500 hover:underline">
+                                                        Hapus
+                                                    </button>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-700 leading-relaxed">{{ review.provider_reply }}</p>
+                                    </div>
+
+                                    <div v-if="isServiceOwner && activeReplyReviewId === review.id" class="mt-3 ml-4 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                                        <form @submit.prevent="submitReply(review.id)">
+                                            <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                                                {{ review.provider_reply ? 'Edit Balasan Penyedia Jasa' : 'Tulis Balasan Penyedia Jasa' }}
+                                            </label>
+                                            <textarea
+                                                v-model="replyForm.provider_reply"
+                                                rows="2"
+                                                maxlength="500"
+                                                placeholder="Tulis tanggapan profesional Anda..."
+                                                class="w-full rounded-lg border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500"
+                                            ></textarea>
+                                            <div v-if="replyForm.errors.provider_reply" class="text-red-500 text-xs mt-1">
+                                                {{ replyForm.errors.provider_reply }}
+                                            </div>
+                                            <div class="mt-2 flex items-center gap-2">
+                                                <button type="submit" :disabled="replyForm.processing" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                                                    Simpan Balasan
+                                                </button>
+                                                <button type="button" @click="closeReplyForm" class="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-xs font-bold rounded-lg hover:bg-gray-100">
+                                                    Batal
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <div v-else-if="isServiceOwner && !review.provider_reply" class="mt-2">
+                                        <button type="button" @click="openReplyForm(review)" class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1">
+                                            <i class="fas fa-reply"></i> Balas Ulasan
+                                        </button>
                                     </div>
 
                                 </div>
@@ -448,8 +596,11 @@ const closeLightbox = () => {
                                     </div>
                                 </div>
 
-                                <div class="p-3 bg-gray-50 text-xs text-gray-500 text-center border-t border-gray-100">
-                                    <i class="fas fa-map-pin mr-1"></i> {{ service.location }}
+                                <div class="p-3 bg-gray-50 text-xs text-gray-500 text-center border-t border-gray-100 space-y-1">
+                                    <div><i class="fas fa-map-pin mr-1"></i> {{ service.location }}</div>
+                                    <div v-if="service.coverage_radius_km" class="text-blue-600 font-semibold">
+                                        <i class="fas fa-broadcast-tower mr-1"></i> Radius Layanan: {{ service.coverage_radius_km }} km
+                                    </div>
                                 </div>
                             </div>
 

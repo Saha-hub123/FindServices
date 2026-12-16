@@ -26,7 +26,8 @@ class SearchController extends Controller
         $services = Service::where('status', 'active')
             ->where(function($q) use ($query) {
                 $q->where('title', 'like', "%{$query}%")
-                  ->orWhere('description', 'like', "%{$query}%");
+                  ->orWhere('description', 'like', "%{$query}%")
+                  ->orWhere('tags', 'like', "%{$query}%");
             })
             ->with(['user', 'category', 'galleries'])
             ->withCount('reviews')
