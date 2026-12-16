@@ -135,7 +135,7 @@ watch(() => props.users, (newVal) => {
                                 
                                 <div class="flex-1 min-w-0">
                                     <h3 class="font-bold text-gray-800 truncate">{{ user.name }}</h3>
-                                    <p class="text-xs text-gray-500 mb-2 truncate">{{ user.email }}</p>
+                                    <p class="text-xs text-gray-500 mb-2 truncate">{{ user.working_hours || 'Penyedia Jasa' }}</p>
                                     <div class="flex items-center gap-2">
                                         <span class="bg-blue-50 text-blue-700 text-[10px] px-2 py-0.5 rounded font-bold border border-blue-100">
                                             {{ user.services_count || 0 }} Jasa Aktif

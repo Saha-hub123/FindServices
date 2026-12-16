@@ -1,0 +1,342 @@
+{
+    "generated_at": "2026-12-16T03:32:22+00:00",
+    "db_driver": "mysql",
+    "active_services_count": 119,
+    "reviewed_services_count": 116,
+    "global_prior_c": 4.7911,
+    "bayesian_m": 5,
+    "live_mysql_checks": {
+        "endpoints": [
+            {
+                "scenario": "Browse Umum (SAW Default)",
+                "http_status": 200,
+                "elapsed_ms": 63.67,
+                "total_matched": 119,
+                "top_1_title": "Arsitek",
+                "top_1_rank_score": 0.964,
+                "top_1_bayesian": 4.7003
+            },
+            {
+                "scenario": "Search Teks (\"Website\") + SAW",
+                "http_status": 200,
+                "elapsed_ms": 13.69,
+                "total_matched": 23,
+                "top_1_title": "Jasa Optimasi Website",
+                "top_1_rank_score": 0.8921,
+                "top_1_bayesian": 4.9613
+            },
+            {
+                "scenario": "Short Token (\"AC\") + SAW",
+                "http_status": 200,
+                "elapsed_ms": 14.68,
+                "total_matched": 4,
+                "top_1_title": "Service AC",
+                "top_1_rank_score": 0.9218,
+                "top_1_bayesian": 4.7997
+            },
+            {
+                "scenario": "Geo Bounding Box + Haversine (Jakarta 25km)",
+                "http_status": 200,
+                "elapsed_ms": 33.96,
+                "total_matched": 62,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_rank_score": 0.8755,
+                "top_1_bayesian": 4.9963
+            },
+            {
+                "scenario": "Full 4-Kriteria (Teks \"Website\" + Jakarta 50km)",
+                "http_status": 200,
+                "elapsed_ms": 26.69,
+                "total_matched": 22,
+                "top_1_title": "Jasa Optimasi Website",
+                "top_1_rank_score": 0.901,
+                "top_1_bayesian": 4.9613
+            },
+            {
+                "scenario": "Sort Rating Bayesian + Filter Rating >= 4",
+                "http_status": 200,
+                "elapsed_ms": 15.48,
+                "total_matched": 112,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_rank_score": 0.9028,
+                "top_1_bayesian": 4.9963
+            },
+            {
+                "scenario": "Dashboard Filter Popular",
+                "http_status": 200,
+                "elapsed_ms": 10.69,
+                "total_matched": 119,
+                "top_1_title": "Arsitek",
+                "top_1_rank_score": null,
+                "top_1_bayesian": 4.7003
+            },
+            {
+                "scenario": "Dashboard Filter Rating Bayesian",
+                "http_status": 200,
+                "elapsed_ms": 7.71,
+                "total_matched": 119,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_rank_score": null,
+                "top_1_bayesian": 4.9963
+            }
+        ],
+        "mysql_bounding_box_index_used": "services_status_lat_lng_index"
+    },
+    "cold_start_and_sensitivity": {
+        "live_reviewed_top10_sensitivity": [
+            {
+                "prior_m": 0,
+                "top_10_low_review_count_le_3": 0,
+                "top_10_cold_start_domination_pct": 0,
+                "top_10_avg_reviews": 85.6,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_reviews": 274,
+                "top_1_raw_rating": 5
+            },
+            {
+                "prior_m": 1,
+                "top_10_low_review_count_le_3": 0,
+                "top_10_cold_start_domination_pct": 0,
+                "top_10_avg_reviews": 85.6,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_reviews": 274,
+                "top_1_raw_rating": 5
+            },
+            {
+                "prior_m": 3,
+                "top_10_low_review_count_le_3": 0,
+                "top_10_cold_start_domination_pct": 0,
+                "top_10_avg_reviews": 85.6,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_reviews": 274,
+                "top_1_raw_rating": 5
+            },
+            {
+                "prior_m": 5,
+                "top_10_low_review_count_le_3": 0,
+                "top_10_cold_start_domination_pct": 0,
+                "top_10_avg_reviews": 85.6,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_reviews": 274,
+                "top_1_raw_rating": 5
+            },
+            {
+                "prior_m": 10,
+                "top_10_low_review_count_le_3": 0,
+                "top_10_cold_start_domination_pct": 0,
+                "top_10_avg_reviews": 85.6,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_reviews": 274,
+                "top_1_raw_rating": 5
+            },
+            {
+                "prior_m": 50,
+                "top_10_low_review_count_le_3": 0,
+                "top_10_cold_start_domination_pct": 0,
+                "top_10_avg_reviews": 95.3,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_reviews": 274,
+                "top_1_raw_rating": 5
+            },
+            {
+                "prior_m": 100,
+                "top_10_low_review_count_le_3": 0,
+                "top_10_cold_start_domination_pct": 0,
+                "top_10_avg_reviews": 121.3,
+                "top_1_title": "Jasa Pembuatan Akun Alibaba Cloud Free $450 1 Tahun",
+                "top_1_reviews": 274,
+                "top_1_raw_rating": 5
+            }
+        ],
+        "fixed_horizon_mse_t3": [
+            {
+                "prior_m": 0,
+                "cold_start_mse_t3": 0.1813
+            },
+            {
+                "prior_m": 1,
+                "cold_start_mse_t3": 0.1444
+            },
+            {
+                "prior_m": 3,
+                "cold_start_mse_t3": 0.1436
+            },
+            {
+                "prior_m": 5,
+                "cold_start_mse_t3": 0.1568
+            },
+            {
+                "prior_m": 10,
+                "cold_start_mse_t3": 0.1833
+            },
+            {
+                "prior_m": 50,
+                "cold_start_mse_t3": 0.2313
+            },
+            {
+                "prior_m": 100,
+                "cold_start_mse_t3": 0.2405
+            }
+        ]
+    },
+    "responsive_fairness_simulation": {
+        "pareto_curve": [
+            {
+                "prior_m": 0,
+                "mean_producer_unfairness_sd": 0.3606,
+                "mean_total_regret": 1.84
+            },
+            {
+                "prior_m": 1,
+                "mean_producer_unfairness_sd": 0.344,
+                "mean_total_regret": 2.23
+            },
+            {
+                "prior_m": 5,
+                "mean_producer_unfairness_sd": 0.317,
+                "mean_total_regret": 4.23
+            },
+            {
+                "prior_m": 10,
+                "mean_producer_unfairness_sd": 0.2766,
+                "mean_total_regret": 5.11
+            },
+            {
+                "prior_m": 50,
+                "mean_producer_unfairness_sd": 0.1989,
+                "mean_total_regret": 20.8
+            },
+            {
+                "prior_m": 100,
+                "mean_producer_unfairness_sd": 0.1251,
+                "mean_total_regret": 40.9
+            }
+        ],
+        "unfairness_reduction_m5_vs_m0_pct": 12.09
+    },
+    "multi_criteria_accuracy": {
+        "query_count": 6,
+        "summary": {
+            "baseline_latest": {
+                "ndcg_at_5": 0.2471,
+                "ndcg_at_10": 0.6078,
+                "precision_at_5": 0.2,
+                "top1_accuracy_pct": 0,
+                "spearman_rs": -0.4949,
+                "mse_mr": 0.2384
+            },
+            "baseline_raw_rating": {
+                "ndcg_at_5": 0.83,
+                "ndcg_at_10": 0.8474,
+                "precision_at_5": 0.8,
+                "top1_accuracy_pct": 0,
+                "spearman_rs": 0.8121,
+                "mse_mr": 0.1074
+            },
+            "baseline_distance_only": {
+                "ndcg_at_5": 0.6658,
+                "ndcg_at_10": 0.7861,
+                "precision_at_5": 0.6,
+                "top1_accuracy_pct": 0,
+                "spearman_rs": 0.4444,
+                "mse_mr": 0.2521
+            },
+            "topsis_multi_criteria": {
+                "ndcg_at_5": 0.9518,
+                "ndcg_at_10": 0.9778,
+                "precision_at_5": 0.7333,
+                "top1_accuracy_pct": 83.33,
+                "spearman_rs": 0.8101,
+                "mse_mr": 0.1078
+            },
+            "saw_bayesian_optimized": {
+                "ndcg_at_5": 0.9848,
+                "ndcg_at_10": 0.9951,
+                "precision_at_5": 0.8,
+                "top1_accuracy_pct": 83.33,
+                "spearman_rs": 0.8626,
+                "mse_mr": 0.0806
+            }
+        },
+        "per_query": [
+            {
+                "query": "Q1: \"Servis AC\" + Radius 15 km (Bandung)",
+                "baseline_latest_ndcg5": 0.2612,
+                "baseline_latest_spearman": -0.5152,
+                "baseline_raw_rating_ndcg5": 0.8318,
+                "baseline_raw_rating_spearman": 0.8303,
+                "baseline_distance_only_ndcg5": 0.6832,
+                "baseline_distance_only_spearman": 0.3939,
+                "topsis_multi_criteria_ndcg5": 0.9723,
+                "topsis_multi_criteria_spearman": 0.7939,
+                "saw_bayesian_optimized_ndcg5": 0.9908,
+                "saw_bayesian_optimized_spearman": 0.8545
+            },
+            {
+                "query": "Q2: \"Pembuatan Website\" + Radius 25 km (Jakarta)",
+                "baseline_latest_ndcg5": 0.2612,
+                "baseline_latest_spearman": -0.5152,
+                "baseline_raw_rating_ndcg5": 0.8318,
+                "baseline_raw_rating_spearman": 0.8303,
+                "baseline_distance_only_ndcg5": 0.6832,
+                "baseline_distance_only_spearman": 0.3939,
+                "topsis_multi_criteria_ndcg5": 0.9723,
+                "topsis_multi_criteria_spearman": 0.7939,
+                "saw_bayesian_optimized_ndcg5": 0.9908,
+                "saw_bayesian_optimized_spearman": 0.8545
+            },
+            {
+                "query": "Q3: \"Tukang Listrik\" (Teks Saja, Tanpa Lokasi)",
+                "baseline_latest_ndcg5": 0.2343,
+                "baseline_latest_spearman": -0.5152,
+                "baseline_raw_rating_ndcg5": 0.8299,
+                "baseline_raw_rating_spearman": 0.8303,
+                "baseline_distance_only_ndcg5": 0.6538,
+                "baseline_distance_only_spearman": 0.3939,
+                "topsis_multi_criteria_ndcg5": 0.9099,
+                "topsis_multi_criteria_spearman": 0.7818,
+                "saw_bayesian_optimized_ndcg5": 0.9761,
+                "saw_bayesian_optimized_spearman": 0.8303
+            },
+            {
+                "query": "Q4: \"Cuci Sofa\" (Teks Saja, Tanpa Lokasi)",
+                "baseline_latest_ndcg5": 0.2343,
+                "baseline_latest_spearman": -0.5152,
+                "baseline_raw_rating_ndcg5": 0.8299,
+                "baseline_raw_rating_spearman": 0.8303,
+                "baseline_distance_only_ndcg5": 0.6538,
+                "baseline_distance_only_spearman": 0.3939,
+                "topsis_multi_criteria_ndcg5": 0.9099,
+                "topsis_multi_criteria_spearman": 0.7818,
+                "saw_bayesian_optimized_ndcg5": 0.9761,
+                "saw_bayesian_optimized_spearman": 0.8303
+            },
+            {
+                "query": "Q5: Radius 10 km Terdekat (Lokasi Saja, Tanpa Teks)",
+                "baseline_latest_ndcg5": 0.311,
+                "baseline_latest_spearman": -0.4303,
+                "baseline_raw_rating_ndcg5": 0.8444,
+                "baseline_raw_rating_spearman": 0.7697,
+                "baseline_distance_only_ndcg5": 0.7315,
+                "baseline_distance_only_spearman": 0.5636,
+                "topsis_multi_criteria_ndcg5": 0.9466,
+                "topsis_multi_criteria_spearman": 0.7818,
+                "saw_bayesian_optimized_ndcg5": 0.9751,
+                "saw_bayesian_optimized_spearman": 0.903
+            },
+            {
+                "query": "Q6: Browsing Katalog Umum (Tanpa Teks & Lokasi)",
+                "baseline_latest_ndcg5": 0.1804,
+                "baseline_latest_spearman": -0.4788,
+                "baseline_raw_rating_ndcg5": 0.8121,
+                "baseline_raw_rating_spearman": 0.7818,
+                "baseline_distance_only_ndcg5": 0.5892,
+                "baseline_distance_only_spearman": 0.5273,
+                "topsis_multi_criteria_ndcg5": 1,
+                "topsis_multi_criteria_spearman": 0.9273,
+                "saw_bayesian_optimized_ndcg5": 1,
+                "saw_bayesian_optimized_spearman": 0.903
+            }
+        ]
+    }
+}

@@ -33,11 +33,13 @@ class SearchController extends Controller
             ->paginate(12, ['*'], 'services_page') // <--- Named Pagination
             ->withQueryString();
 
-        // 2. Cari User (Provider)
-        $users = User::where('name', 'like', "%{$query}%")
-            ->orWhere('email', 'like', "%{$query}%")
-            ->withCount('services') // Hitung punya jasa berapa
-            ->paginate(12, ['*'], 'users_page') // <--- Named Pagination
+        // 2. Cari User (Provider) — jangan cari atau ekspos kolom email demi privasi
+        $users = User::query()
+            ->select(['id', 'name', 'avatar', 'working_hours'])
+            ->where('name', 'like', "%{$query}%")
+            ->withCount('services')
+            ->orderByDesc('services_count')
+            ->paginate(12, ['*'], 'users_page')
             ->withQueryString();
 
         // [LOGIKA LOAD MORE]

@@ -1,0 +1,212 @@
+{
+    "generated_at": "2026-12-16T03:32:30+00:00",
+    "mysql_version": "8.4.3",
+    "earth_radius_findservices_km": 6371,
+    "iterations_per_query": 7,
+    "geodesic_accuracy_jovanovic_2015": {
+        "belgrade_pairs": [
+            {
+                "pair": "Ex 1: Slavija <-> 261 Kumodraska",
+                "vincenty_ref_m": 5359.439,
+                "sql_haversine_6378_m": 5364.975,
+                "sql_great_circle_6378_m": 5364.975,
+                "sql_haversine_6371_m": 5359.087,
+                "diff_vs_vincenty_6378_m": 5.536,
+                "diff_pct_6371_vs_vincenty": 0.007
+            },
+            {
+                "pair": "Ex 2: Slavija <-> 32 Danijelova",
+                "vincenty_ref_m": 2465.224,
+                "sql_haversine_6378_m": 2468.094,
+                "sql_great_circle_6378_m": 2468.094,
+                "sql_haversine_6371_m": 2465.385,
+                "diff_vs_vincenty_6378_m": 2.87,
+                "diff_pct_6371_vs_vincenty": 0.007
+            },
+            {
+                "pair": "Ex 3: Slavija <-> 7 Dusana Popovica",
+                "vincenty_ref_m": 4288.33,
+                "sql_haversine_6378_m": 4282.492,
+                "sql_great_circle_6378_m": 4282.492,
+                "sql_haversine_6371_m": 4277.792,
+                "diff_vs_vincenty_6378_m": 5.838,
+                "diff_pct_6371_vs_vincenty": 0.246
+            },
+            {
+                "pair": "Ex 4: 32 Danijelova <-> 261 Kumodraska",
+                "vincenty_ref_m": 2900.245,
+                "sql_haversine_6378_m": 2902.891,
+                "sql_great_circle_6378_m": 2902.891,
+                "sql_haversine_6371_m": 2899.705,
+                "diff_vs_vincenty_6378_m": 2.646,
+                "diff_pct_6371_vs_vincenty": 0.019
+            },
+            {
+                "pair": "Ex 5: 32 Danijelova <-> 7 Dusana Popovica",
+                "vincenty_ref_m": 3233.526,
+                "sql_haversine_6378_m": 3229.002,
+                "sql_great_circle_6378_m": 3229.002,
+                "sql_haversine_6371_m": 3225.458,
+                "diff_vs_vincenty_6378_m": 4.524,
+                "diff_pct_6371_vs_vincenty": 0.249
+            },
+            {
+                "pair": "Ex 6: 261 Kumodraska <-> 7 Dusana Popovica",
+                "vincenty_ref_m": 3863.032,
+                "sql_haversine_6378_m": 3867.123,
+                "sql_great_circle_6378_m": 3867.123,
+                "sql_haversine_6371_m": 3862.879,
+                "diff_vs_vincenty_6378_m": 4.091,
+                "diff_pct_6371_vs_vincenty": 0.004
+            }
+        ],
+        "identical_point_distance_km": 0
+    },
+    "planar_vs_spherical_distortion_pandey_2021": [
+        {
+            "case": "Bandung Timur-Barat (delta_lon = 0.09 deg)",
+            "raw_euclidean_deg": 0.09,
+            "naive_planar_equatorial_km": 10.019,
+            "haversine_spherical_km": 9.935,
+            "naive_planar_error_pct": 0.85
+        },
+        {
+            "case": "Jakarta Utara-Selatan (delta_lat = 0.09 deg)",
+            "raw_euclidean_deg": 0.09,
+            "naive_planar_equatorial_km": 10.019,
+            "haversine_spherical_km": 10.008,
+            "naive_planar_error_pct": 0.11
+        },
+        {
+            "case": "Lintang Tinggi 60 deg LU (Oslo, delta_lon = 0.09 deg)",
+            "raw_euclidean_deg": 0.09,
+            "naive_planar_equatorial_km": 10.019,
+            "haversine_spherical_km": 5.017,
+            "naive_planar_error_pct": 99.71
+        }
+    ],
+    "filter_and_refine_pandey_2021": {
+        "n_5000": [
+            {
+                "radius_km": 1,
+                "total_rows": 5000,
+                "bbox_candidates": 2,
+                "candidate_hits": 1,
+                "false_drops": 1,
+                "false_drop_ratio": 1,
+                "pruning_efficiency_pct": 99.96
+            },
+            {
+                "radius_km": 5,
+                "total_rows": 5000,
+                "bbox_candidates": 54,
+                "candidate_hits": 46,
+                "false_drops": 8,
+                "false_drop_ratio": 0.1739,
+                "pruning_efficiency_pct": 98.92
+            },
+            {
+                "radius_km": 10,
+                "total_rows": 5000,
+                "bbox_candidates": 254,
+                "candidate_hits": 200,
+                "false_drops": 54,
+                "false_drop_ratio": 0.27,
+                "pruning_efficiency_pct": 94.92
+            },
+            {
+                "radius_km": 25,
+                "total_rows": 5000,
+                "bbox_candidates": 1538,
+                "candidate_hits": 1237,
+                "false_drops": 301,
+                "false_drop_ratio": 0.2433,
+                "pruning_efficiency_pct": 69.24
+            }
+        ],
+        "n_50000": [
+            {
+                "radius_km": 1,
+                "total_rows": 50000,
+                "bbox_candidates": 16,
+                "candidate_hits": 14,
+                "false_drops": 2,
+                "false_drop_ratio": 0.1429,
+                "pruning_efficiency_pct": 99.97
+            },
+            {
+                "radius_km": 5,
+                "total_rows": 50000,
+                "bbox_candidates": 690,
+                "candidate_hits": 543,
+                "false_drops": 147,
+                "false_drop_ratio": 0.2707,
+                "pruning_efficiency_pct": 98.62
+            },
+            {
+                "radius_km": 10,
+                "total_rows": 50000,
+                "bbox_candidates": 2548,
+                "candidate_hits": 2017,
+                "false_drops": 531,
+                "false_drop_ratio": 0.2633,
+                "pruning_efficiency_pct": 94.9
+            },
+            {
+                "radius_km": 25,
+                "total_rows": 50000,
+                "bbox_candidates": 15404,
+                "candidate_hits": 12540,
+                "false_drops": 2864,
+                "false_drop_ratio": 0.2284,
+                "pruning_efficiency_pct": 69.19
+            }
+        ]
+    },
+    "sql_execution_benchmarks_jovanovic_2015": {
+        "n_5000": {
+            "rows": 5000,
+            "radius_km": 10,
+            "code1_no_bbox_no_index_ms": 4.529,
+            "code2_bbox_no_index_ms": 2.567,
+            "code2_bbox_with_index_ms": 1.052,
+            "code4_stored_proc_with_index_ms": 1.016,
+            "speedup_indexed_bbox_vs_fullscan": 4.31,
+            "time_reduction_pct": 76.77,
+            "explain_no_bbox": {
+                "type": "ALL",
+                "key": null,
+                "estimated_rows": 5000
+            },
+            "explain_bbox_indexed": {
+                "type": "range",
+                "key": "bench_status_lat_lng_idx",
+                "estimated_rows": 772
+            },
+            "explain_analyze_no_bbox": "-> Sort: distance  (cost=461 rows=4500) (actual time=3.6..3.61 rows=200 loops=1)\n    -> Filter: ((bench_spatial_services.`status` = 'active') and (distance <= '10'))  (cost=461 rows=4500) (actual time=1.49..3.47 rows=200 loops=1)\n        -> Covering index lookup on bench_spatial_services using bench_status_lat_lng_idx (status='active')  (cost=461 rows=4500) (actual time=0.0558..0.745 rows=4500 loops=1)",
+            "explain_analyze_bbox_indexed": "-> Sort: distance  (cost=88.4 rows=772) (actual time=0.574..0.582 rows=200 loops=1)\n    -> Filter: ((bench_spatial_services.`status` = 'active') and (bench_spatial_services.latitude between '-7.0074321605919' and '-6.8275678394081') and (bench_spatial_services.longitude between '107.52850838699' and '107.70969161301') and (distance <= '10'))  (cost=88.4 rows=772) (actual time=0.0532..0.456 rows=200 loops=1)\n        -> Covering index range scan on bench_spatial_services using bench_status_lat_lng_idx over (status = 'active' AND -7.00743216 <= latitude <= -6.82756784 AND 107.52850839 <= longitude <= 107.70969161)  (cost=88.4 rows=772) (actual time=0.0295..0.162 rows=772 loops=1)"
+        },
+        "n_50000": {
+            "rows": 50000,
+            "radius_km": 10,
+            "code1_no_bbox_no_index_ms": 45.106,
+            "code2_bbox_no_index_ms": 20.231,
+            "code2_bbox_with_index_ms": 8.252,
+            "code4_stored_proc_with_index_ms": 9.595,
+            "speedup_indexed_bbox_vs_fullscan": 5.47,
+            "time_reduction_pct": 81.71,
+            "explain_no_bbox": {
+                "type": "ALL",
+                "key": null,
+                "estimated_rows": 50000
+            },
+            "explain_bbox_indexed": {
+                "type": "range",
+                "key": "bench_status_lat_lng_idx",
+                "estimated_rows": 14390
+            },
+            "explain_analyze_no_bbox": "-> Sort: distance  (cost=2561 rows=25000) (actual time=39.6..39.7 rows=2017 loops=1)\n    -> Filter: ((bench_spatial_services.`status` = 'active') and (distance <= '10'))  (cost=2561 rows=25000) (actual time=16..38.2 rows=2017 loops=1)\n        -> Covering index lookup on bench_spatial_services using bench_status_lat_lng_idx (status='active')  (cost=2561 rows=25000) (actual time=0.307..8.55 rows=45000 loops=1)",
+            "explain_analyze_bbox_indexed": "-> Sort: distance  (cost=1635 rows=14390) (actual time=6.93..7.03 rows=2017 loops=1)\n    -> Filter: ((bench_spatial_services.`status` = 'active') and (bench_spatial_services.latitude between '-7.0074321605919' and '-6.8275678394081') and (bench_spatial_services.longitude between '107.52850838699' and '107.70969161301') and (distance <= '10'))  (cost=1635 rows=14390) (actual time=0.238..5.46 rows=2017 loops=1)\n        -> Covering index range scan on bench_spatial_services using bench_status_lat_lng_idx over (status = 'active' AND -7.00743216 <= latitude <= -6.82756784 AND 107.52850839 <= longitude <= 107.70969161)  (cost=1635 rows=14390) (actual time=0.206..1.88 rows=7816 loops=1)"
+        }
+    }
+}

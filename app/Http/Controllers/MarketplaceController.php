@@ -4,102 +4,100 @@ namespace App\Http\Controllers;
 
 use App\Models\Service;
 use App\Models\Category;
+use App\Services\ServiceRankingService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-// Pastikan import ini ada di atas
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB; // Perlu untuk selectRaw
 
 class MarketplaceController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ServiceRankingService $rankingService)
     {
-        // 1. Inisialisasi Query (gunakan select eksplisit agar tidak tertimpa saat selectRaw)
+        // 1. Inisialisasi Query (hindari withAvg mubazir & gunakan rating_avg terindeks)
         $query = Service::query()
             ->select('services.*')
             ->with(['user', 'category', 'galleries'])
-            ->withAvg('reviews', 'rating');
+            ->where('services.status', 'active');
 
-        // A. Filter Pencarian (MySQL Full-Text Search + Relevance Score)
+        // A. Filter Pencarian (MySQL Full-Text Search + Relevance Score dari fts_algorithm)
         $searchTerm = trim((string) $request->search);
-        if ($searchTerm !== '') {
+        $hasSearch = $searchTerm !== '';
+        if ($hasSearch) {
             $query->fullTextSearch($searchTerm);
         }
 
         // B. Filter Kategori
         if ($request->category) {
-            $query->whereHas('category', function($q) use ($request) {
+            $query->whereHas('category', function ($q) use ($request) {
                 $q->where('slug', $request->category);
             });
         }
 
         // C. Filter Harga & Rating
         if ($request->price_min) {
-            $query->where('price_min', '>=', $request->price_min);
+            $query->where('services.price_min', '>=', $request->price_min);
         }
         if ($request->price_max) {
-            $query->where('price_min', '<=', $request->price_max);
+            $query->where('services.price_min', '<=', $request->price_max);
         }
-        // [FIX] Filter Rating (Gunakan WhereRaw agar aman saat Pagination + Radius)
         if ($request->rating_avg) {
-            // Kita gunakan subquery langsung di WHERE, bukan HAVING
-            // Asumsi nama tabel review adalah 'reviews' dan foreign key 'service_id'
-            $query->whereRaw('(SELECT AVG(rating) FROM reviews WHERE reviews.service_id = services.id) >= ?', [$request->rating_avg]);
+            $query->where('services.rating_avg', '>=', (float) $request->rating_avg);
         }
 
-        // D. Filter Lokasi (Radius) & Sorting
-        if ($request->latitude && $request->longitude) {
-            $latitude = $request->latitude;
-            $longitude = $request->longitude;
-            $radius = $request->radius ?? 10;
+        // D. Filter Lokasi 2 Tahap (Bounding Box Pre-Filter -> Haversine)
+        $hasLocation = $request->filled('latitude') && $request->filled('longitude');
+        $latitude = $hasLocation ? (float) $request->latitude : null;
+        $longitude = $hasLocation ? (float) $request->longitude : null;
+        $radius = (float) ($request->radius ?: ServiceRankingService::DEFAULT_RADIUS_KM);
 
-            // Rumus Haversine (gunakan selectRaw tanpa menimpa relevance_score/withAvg)
-            $query->selectRaw(
-                    "(6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance",
-                    [$latitude, $longitude, $latitude]
-                )
-                ->having('distance', '<=', $radius)
-                ->orderBy('distance', 'asc'); // Urutkan dari yang Terdekat
-        } elseif ($searchTerm !== '') {
-            // Jika ada pencarian teks tanpa filter lokasi, urutkan dari skor relevansi FTS tertinggi
-            $query->orderByDesc('relevance_score')
-                ->latest();
-        } else {
-            // Jika tidak cari lokasi maupun teks, urutkan dari yang Terbaru
-            $query->latest();
+        if ($hasLocation) {
+            $rankingService->applySpatialFilter($query, $latitude, $longitude, $radius);
         }
 
-        // Eksekusi Query
-        $services = $query->where('status', 'active') // Pastikan status active
-                        ->withCount('reviews')
-                        ->paginate(12)
-                        ->withQueryString();
+        // E. Multi-Criteria Weighted Ranking (SAW + Bayesian Rating) & Sort Option
+        $allowedSorts = ['recommended', 'nearest', 'rating', 'popular', 'price_asc', 'latest'];
+        $sort = in_array($request->input('sort'), $allowedSorts, true)
+            ? (string) $request->input('sort')
+            : 'recommended';
 
-        // [TAMBAHAN BARU]
+        $rankingService->applyMarketplaceRanking($query, [
+            'has_search' => $hasSearch,
+            'search_term' => $searchTerm,
+            'has_location' => $hasLocation,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'radius' => $radius,
+            'sort' => $sort,
+        ]);
+
+        // Eksekusi Query Paginasi
+        $services = $query->withCount('reviews')
+            ->paginate(12)
+            ->withQueryString();
+
         // Jika request dari Axios (Load More), kirim JSON raw datanya
         if ($request->wantsJson()) {
             return response()->json($services);
         }
-        // ----------------
 
         $categories = Category::all();
 
         return Inertia::render('Marketplace/Index', [
             'services' => $services,
             'categories' => $categories,
-            
-            // PENTING: Tambahkan variabel lokasi ke sini agar input frontend tidak reset
-            'filters' => $request->only([
-                'search', 
-                'category', 
-                'price_min', 
-                'price_max', 
-                'rating_avg',
-                'latitude',      // <--- Tambahan
-                'longitude',     // <--- Tambahan
-                'radius',        // <--- Tambahan
-                'location_name'  // <--- Tambahan (agar teks input tidak hilang)
-            ])
+            'filters' => array_merge(
+                $request->only([
+                    'search',
+                    'category',
+                    'price_min',
+                    'price_max',
+                    'rating_avg',
+                    'latitude',
+                    'longitude',
+                    'radius',
+                    'location_name',
+                ]),
+                ['sort' => $sort]
+            ),
         ]);
     }
 }

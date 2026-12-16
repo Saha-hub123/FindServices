@@ -119,6 +119,47 @@ class Service extends Model
     }
 
     /**
+     * Mengembalikan ekspresi SQL & bindings untuk skor relevansi FTS agar dapat dipakai
+     * di dalam ekspresi SELECT komposit (misalnya rumus SAW) tanpa merujuk alias sibling.
+     *
+     * @return array{0: string, 1: list<mixed>}
+     */
+    public static function relevanceSqlExpression(string $keyword): array
+    {
+        $keyword = trim($keyword);
+        if ($keyword === '') {
+            return ['0.0', []];
+        }
+
+        if (DB::getDriverName() !== 'mysql') {
+            return [
+                '(CASE WHEN services.title LIKE ? THEN 2.0 ELSE 1.0 END)',
+                ["%{$keyword}%"],
+            ];
+        }
+
+        $tokens = self::tokenizeSearchKeyword($keyword);
+        if (empty($tokens['long'])) {
+            if (empty($tokens['short'])) {
+                return [
+                    '(CASE WHEN services.title LIKE ? THEN 2.0 ELSE 1.0 END)',
+                    ["%{$keyword}%"],
+                ];
+            }
+
+            return [
+                '(CASE WHEN services.title REGEXP ? THEN 2.0 ELSE 1.0 END)',
+                ['\\b' . $tokens['short'][0] . '\\b'],
+            ];
+        }
+
+        return [
+            'MATCH(services.title, services.description) AGAINST(? IN NATURAL LANGUAGE MODE)',
+            [implode(' ', $tokens['long'])],
+        ];
+    }
+
+    /**
      * Memecah kata kunci menjadi token panjang (>= 3 karakter) untuk FTS
      * dan token pendek (1-2 karakter) yang diabaikan innodb_ft_min_token_size.
      *

@@ -22,6 +22,7 @@ const searchForm = useForm({
     longitude: props.filters.longitude || '',
     radius: props.filters.radius || 10,
     location_name: props.filters.location_name || '',
+    sort: props.filters.sort || 'recommended',
 });
 
 const submitSearch = () => {
@@ -124,6 +125,7 @@ const resetFilter = () => {
     searchForm.longitude = '';
     searchForm.location_name = '';
     searchForm.radius = 10;
+    searchForm.sort = 'recommended';
     
     // Menggunakan router.get ke URL dasar adalah cara paling ampuh
     searchForm.get(route('marketplace.index'), {
@@ -430,19 +432,39 @@ const showMobileFilter = ref(false);
 
                     <div class="flex-1 min-w-0  lg:mb-0 mb-12">
 
-                        <div class="flex flex-row items-center justify-between mb-4 lg:mb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 lg:mb-6">
                             <div>
                                 <h1 class="text-xl lg:text-2xl font-bold text-gray-900">Marketplace Jasa</h1>
                                 <p class="text-xs lg:text-sm text-gray-500 mt-1">Temukan jasa profesional terbaik.</p>
                             </div>
 
-                            <button @click="showMobileFilter = true"
-                                class="lg:hidden flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-full shadow-sm text-sm font-semibold text-gray-700 hover:bg-gray-50 active:bg-gray-100 transition">
-                                <i class="fas fa-sliders-h text-blue-600"></i>
-                                <span>Filter</span>
-                                <span v-if="searchForm.category || searchForm.price_min"
-                                    class="w-2 h-2 bg-red-500 rounded-full"></span>
-                            </button>
+                            <div class="flex items-center gap-2 self-end sm:self-auto">
+                                <div class="relative">
+                                    <select
+                                        v-model="searchForm.sort"
+                                        @change="submitSearch"
+                                        aria-label="Urutkan jasa"
+                                        class="bg-white border border-gray-300 rounded-full pl-4 pr-9 py-2 text-xs lg:text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition cursor-pointer"
+                                    >
+                                        <option value="recommended">Rekomendasi Terbaik</option>
+                                        <option value="nearest" :disabled="!searchForm.latitude || !searchForm.longitude">
+                                            Terdekat{{ (!searchForm.latitude || !searchForm.longitude) ? ' (Pilih Lokasi)' : '' }}
+                                        </option>
+                                        <option value="rating">Rating Tertinggi</option>
+                                        <option value="popular">Paling Laris</option>
+                                        <option value="price_asc">Harga Termurah</option>
+                                        <option value="latest">Terbaru</option>
+                                    </select>
+                                </div>
+
+                                <button @click="showMobileFilter = true"
+                                    class="lg:hidden flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-full shadow-sm text-sm font-semibold text-gray-700 hover:bg-gray-50 active:bg-gray-100 transition">
+                                    <i class="fas fa-sliders-h text-blue-600"></i>
+                                    <span>Filter</span>
+                                    <span v-if="searchForm.category || searchForm.price_min"
+                                        class="w-2 h-2 bg-red-500 rounded-full"></span>
+                                </button>
+                            </div>
                         </div>
 
                         <div v-if="allServices.length > 0">

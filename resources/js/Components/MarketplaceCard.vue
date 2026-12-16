@@ -41,9 +41,12 @@ const formatCurrency = (value) => {
             </h3>
 
             <div class="mt-auto flex items-center justify-between text-xs text-gray-500">
-                <div class="flex items-center">
-                    <i class="fas fa-map-marker-alt mr-1 text-gray-400"></i>
-                    <span class="truncate max-w-[80px]">{{ service.location || 'Online' }}</span>
+                <div class="flex items-center min-w-0">
+                    <i class="fas fa-map-marker-alt mr-1 text-gray-400 shrink-0"></i>
+                    <span class="truncate max-w-[85px]">{{ service.location || 'Online' }}</span>
+                    <span v-if="service.distance !== undefined && service.distance !== null" class="ml-1 text-[10px] font-semibold text-blue-600 shrink-0">
+                        ({{ Number(service.distance).toFixed(1) }} km)
+                    </span>
                 </div>
                 <div class="flex items-center text-yellow-500 font-bold">
                     <i class="fas fa-star mr-1"></i>

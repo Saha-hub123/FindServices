@@ -23,7 +23,10 @@ class ServiceFactory extends Factory
             'location' => 'Bandung',
             'latitude' => -6.9175,
             'longitude' => 107.6191,
+            'coverage_radius_km' => 15,
             'rating_avg' => 0,
+            'total_completed_orders' => 0,
+            'total_reviews' => 0,
             'status' => 'active',
         ];
     }

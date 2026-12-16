@@ -4,36 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\Service;
 use App\Models\Category;
-use App\Models\User;
+use App\Services\ServiceRankingService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ServiceRankingService $rankingService)
     {
-        // 1. FILTER LOGIC
+        // 1. FILTER LOGIC (Bayesian Rating & Completed Orders Ranking)
         $filter = $request->input('filter', 'latest'); // Default 'latest'
 
         $servicesQuery = Service::with(['user', 'category', 'galleries'])
-            ->withCount('reviews') // Hitung jumlah ulasan
+            ->withCount('reviews')
             ->where('status', 'active');
 
-        switch ($filter) {
-            case 'popular':
-                // Urutkan berdasarkan jumlah booking terbanyak (Asumsi relasi bookings ada)
-                // Jika belum ada data booking, fallback ke rating review terbanyak
-                $servicesQuery->withCount('bookings')->orderByDesc('bookings_count');
-                break;
-            case 'rating':
-                // Urutkan berdasarkan rating tertinggi (kolom rating_avg di tabel services)
-                $servicesQuery->orderByDesc('rating_avg');
-                break;
-            case 'latest':
-            default:
-                $servicesQuery->latest();
-                break;
-        }
+        $rankingService->applyDashboardRanking($servicesQuery, $filter);
 
         $services = $servicesQuery->paginate(10)->withQueryString(); // withQueryString agar pagination tidak mereset filter
 
@@ -46,29 +32,18 @@ class DashboardController extends Controller
         // 2. DATA PENDUKUNG
         $categories = Category::all();
         $trendingCategories = Category::withCount(['services' => function ($query) {
-            // Opsional: Hanya hitung jasa yang statusnya 'active'
-            // Agar jasa yang di-banned/inactive tidak ikut menyumbang popularitas
-            $query->where('status', 'active'); 
+            // Hanya hitung jasa yang statusnya 'active'
+            $query->where('status', 'active');
         }])
-        ->orderBy('services_count', 'desc') // Urutkan dari jumlah terbanyak
-        ->take(5) // Ambil 5 besar
+        ->orderBy('services_count', 'desc')
+        ->take(5)
         ->get();
-        
-        // Jasa Populer (Sidebar Kanan)
-        $popularServices = Service::with('galleries')
-            ->where('status', 'active')
-            ->orderByDesc('rating_avg') // Contoh: Jasa rating tinggi
-            ->take(4)
-            ->get();
 
-        // 3. TOP PROVIDERS (Sidebar Kanan)
-        // Ambil 3 User Random yang punya Jasa Aktif
-        $topProviders = User::whereHas('services', function($q) {
-                $q->where('status', 'active');
-            })
-            ->inRandomOrder()
-            ->take(3)
-            ->get();
+        // Jasa Populer (Sidebar Kanan — Bayesian Rating + Popularitas Completed Orders)
+        $popularServices = $rankingService->getPopularServices(4);
+
+        // 3. TOP PROVIDERS (Sidebar Kanan — Deterministik via Agregat Bayesian + Completed Orders)
+        $topProviders = $rankingService->getTopProviders(3);
 
         return Inertia::render('Dashboard', [
             'services' => $services,
