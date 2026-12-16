@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { getAvatarUrl } from '@/utils/media';
 import MarketplaceCard from '@/Components/MarketplaceCard.vue';
 import ServiceCard from '@/Components/ServiceCard.vue';
 import { Head, Link, router } from '@inertiajs/vue3'; // Tambahkan router
@@ -172,7 +173,7 @@ const closeLightbox = () => {
                     <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10">
                         
                         <div class="shrink-0 relative group cursor-zoom-in" 
-                            @click="openLightbox(auth_user.avatar ? '/storage/' + auth_user.avatar : 'https://ui-avatars.com/api/?name=' + auth_user.name + '&background=random&size=150')">
+                            @click="openLightbox(getAvatarUrl(auth_user.avatar, auth_user.name, 150))">
                             
                             <div class="h-24 w-24 md:h-36 md:w-36 rounded-full overflow-hidden relative transition-all duration-300 ease-out
                                         ring-2 ring-gray-200 ring-offset-2 
@@ -180,7 +181,7 @@ const closeLightbox = () => {
                                         shadow-sm group-hover:shadow-xl">
                                 
                                 <img 
-                                    :src="auth_user.avatar ? '/storage/' + auth_user.avatar : 'https://ui-avatars.com/api/?name=' + auth_user.name + '&background=random&size=150'" 
+                                    :src="getAvatarUrl(auth_user.avatar, auth_user.name, 150)" 
                                     alt="Profile Photo" 
                                     class="h-full w-full rounded-full object-cover transition-transform duration-500 group-hover:scale-110"
                                 >
@@ -239,6 +240,9 @@ const closeLightbox = () => {
                                 <p class="whitespace-pre-line mt-1">{{ auth_user.bio || 'Belum ada bio. Tulis sesuatu tentang keahlian Anda!' }}</p>
                                 <p v-if="auth_user.address" class="text-gray-500 mt-2 flex items-center justify-center md:justify-start">
                                     <i class="fas fa-map-marker-alt mr-1.5 text-red-500"></i> {{ auth_user.address }}
+                                </p>
+                                <p v-if="auth_user.working_hours" class="text-emerald-700 font-medium mt-1.5 flex items-center justify-center md:justify-start">
+                                    <i class="far fa-clock mr-1.5"></i> {{ auth_user.working_hours }}
                                 </p>
                             </div>
 
@@ -357,7 +361,7 @@ const closeLightbox = () => {
                             <div v-else class="flex flex-col space-y-3 max-w-2xl mx-auto animate-fade-in">
                                 <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-3 flex items-center space-x-4">
                                     <div class="h-10 w-10 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden">
-                                        <img :src="'https://ui-avatars.com/api/?name=' + $page.props.auth.user.name" alt="Me">
+                                        <img :src="getAvatarUrl($page.props.auth.user.avatar, $page.props.auth.user.name)" alt="Me" class="h-full w-full object-cover">
                                     </div>
                                     <Link :href="route('services.create')" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-500 py-2.5 px-4 rounded-full text-left cursor-pointer transition">
                                         Tawarkan jasa barumu di sini, {{ $page.props.auth.user.name }}?
@@ -405,7 +409,7 @@ const closeLightbox = () => {
                                     <div class="flex justify-between items-start mb-3">
                                         <div class="flex items-center gap-3">
                                             <Link :href="route('profile.show', review.user.hash_id)" class="flex items-center gap-3 group">
-                                                <img :src="review.user.avatar ? '/storage/' + review.user.avatar : 'https://ui-avatars.com/api/?name=' + review.user.name" class="h-10 w-10 rounded-full object-cover border border-gray-100 group-hover:opacity-80 transition">
+                                                <img :src="getAvatarUrl(review.user.avatar, review.user.name)" class="h-10 w-10 rounded-full object-cover border border-gray-100 group-hover:opacity-80 transition">
                                                 <div>
                                                     <p class="text-sm font-bold text-gray-800 group-hover:text-blue-600 group-hover:underline transition">{{ review.user.name }}</p>
                                                     <p class="text-[10px] text-gray-400">{{ formatDate(review.created_at) }}</p>
@@ -434,6 +438,18 @@ const closeLightbox = () => {
                                                 @click="openLightbox('/storage/' + img)"
                                                 title="Lihat foto penuh">
                                         </div>
+                                    </div>
+
+                                    <div v-if="review.provider_reply" class="mb-3 ml-3 pl-3 border-l-2 border-blue-400 bg-blue-50/50 rounded-r-lg p-2.5">
+                                        <div class="flex items-center justify-between gap-2 mb-0.5">
+                                            <span class="text-xs font-bold text-blue-800">
+                                                <i class="fas fa-reply fa-flip-horizontal mr-1"></i> Balasan Anda
+                                            </span>
+                                            <span v-if="review.provider_replied_at" class="text-[10px] text-gray-400">
+                                                {{ formatDate(review.provider_replied_at) }}
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-gray-700 leading-relaxed">{{ review.provider_reply }}</p>
                                     </div>
 
                                     <div class="bg-gray-50 p-2.5 rounded-lg flex items-center gap-3 border border-gray-100">
@@ -465,7 +481,7 @@ const closeLightbox = () => {
                                     <div class="flex justify-between items-start mb-3">
                                         <div class="flex items-center gap-3">
                                             <Link :href="route('profile.show', review.service.user.hash_id)" class="flex items-center gap-3 group">
-                                                <img :src="review.service.user.avatar ? '/storage/' + review.service.user.avatar : 'https://ui-avatars.com/api/?name=' + review.service.user.name" class="h-10 w-10 rounded-full object-cover border border-gray-100 group-hover:opacity-80 transition">
+                                                <img :src="getAvatarUrl(review.service.user.avatar, review.service.user.name)" class="h-10 w-10 rounded-full object-cover border border-gray-100 group-hover:opacity-80 transition">
                                                 <div>
                                                     <p class="text-sm font-bold text-gray-800 group-hover:text-blue-600 group-hover:underline transition">
                                                         <span class="font-normal text-gray-400 text-xs block">Untuk:</span>
@@ -477,7 +493,7 @@ const closeLightbox = () => {
                                         </div>
 
                                         <div v-if="$page.props.auth.user && review.user_id === $page.props.auth.user.id">
-                                            <Link :href="route('bookings.show', review.booking_id)" 
+                                            <Link :href="route('bookings.show', review.booking.hash_id)" 
                                                 class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition flex items-center gap-1 border border-transparent hover:border-blue-100">
                                                 <i class="fas fa-pencil-alt"></i> Edit Ulasan
                                             </Link>
@@ -497,6 +513,18 @@ const closeLightbox = () => {
                                                 @click="openLightbox('/storage/' + img)"
                                                 title="Lihat foto penuh">
                                         </div>
+                                    </div>
+
+                                    <div v-if="review.provider_reply" class="mb-3 ml-3 pl-3 border-l-2 border-blue-400 bg-blue-50/50 rounded-r-lg p-2.5">
+                                        <div class="flex items-center justify-between gap-2 mb-0.5">
+                                            <span class="text-xs font-bold text-blue-800">
+                                                <i class="fas fa-reply fa-flip-horizontal mr-1"></i> Balasan {{ review.service.user.name }}
+                                            </span>
+                                            <span v-if="review.provider_replied_at" class="text-[10px] text-gray-400">
+                                                {{ formatDate(review.provider_replied_at) }}
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-gray-700 leading-relaxed">{{ review.provider_reply }}</p>
                                     </div>
 
                                     <div class="bg-blue-50 p-2.5 rounded-lg flex items-center gap-3 border border-blue-100">
