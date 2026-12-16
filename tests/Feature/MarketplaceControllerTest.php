@@ -47,6 +47,41 @@ class MarketplaceControllerTest extends TestCase
         );
     }
 
+    public function test_marketplace_search_handles_short_keyword_and_category_filter()
+    {
+        $user = User::factory()->create();
+        $elektronik = Category::factory()->create(['slug' => 'elektronik']);
+        $otomotif = Category::factory()->create(['slug' => 'otomotif']);
+
+        Service::factory()->create([
+            'user_id' => $user->id,
+            'category_id' => $elektronik->id,
+            'title' => 'Servis AC Rumah',
+            'description' => 'Perbaikan AC split',
+            'status' => 'active',
+        ]);
+
+        Service::factory()->create([
+            'user_id' => $user->id,
+            'category_id' => $otomotif->id,
+            'title' => 'Servis AC Mobil',
+            'description' => 'Perbaikan AC kendaraan',
+            'status' => 'active',
+        ]);
+
+        $response = $this->get(route('marketplace.index', [
+            'search' => 'AC',
+            'category' => 'elektronik',
+        ]));
+
+        $response->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->component('Marketplace/Index')
+                ->has('services.data', 1)
+                ->where('services.data.0.title', 'Servis AC Rumah')
+            );
+    }
+
     public function test_marketplace_filter_category()
     {
         $user = User::factory()->create();
