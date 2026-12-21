@@ -1,0 +1,19 @@
+{
+  "mode": "optimized",
+  "test_case": "1A",
+  "booking_count": 10,
+  "duration_sec": 8.163,
+  "publish_duration_sec": 0,
+  "subscribed_completed": 5,
+  "auth_requests": 5,
+  "subscribe_frames": 5,
+  "handshake_bytes": 1325,
+  "auth_requests_per_iter": 1,
+  "subscribe_frames_per_iter": 1,
+  "handshake_bytes_per_iter": 265,
+  "init_subscribe_avg_ms": 226.6,
+  "messages_delivered": 0,
+  "L_star_msgs_per_sec": 0,
+  "T_avg_latency_ms": 0,
+  "P_star_throughput": 0
+}
