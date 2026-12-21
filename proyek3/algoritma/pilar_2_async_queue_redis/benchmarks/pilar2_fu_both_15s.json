@@ -1,0 +1,152 @@
+{
+    "benchmark": "Pilar 2 - Fu et al. (2021) Message Size & Producer\/Consumer Scaling",
+    "duration_per_scenario_sec": 15,
+    "factor_1_message_size_1pc": [
+        {
+            "driver": "database",
+            "payload_bytes": 100,
+            "producers_consumers": 1,
+            "duration_sec": 15,
+            "produced_msgs": 7171,
+            "consumed_msgs": 7171,
+            "throughput_msgs_per_sec": 228.17,
+            "throughput_mb_per_sec": 0.0218,
+            "avg_latency_ms": 9270.91,
+            "p95_latency_ms": 15148.51
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 1024,
+            "producers_consumers": 1,
+            "duration_sec": 15,
+            "produced_msgs": 7352,
+            "consumed_msgs": 7352,
+            "throughput_msgs_per_sec": 234.42,
+            "throughput_mb_per_sec": 0.2289,
+            "avg_latency_ms": 9430.2,
+            "p95_latency_ms": 15542.944
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 4096,
+            "producers_consumers": 1,
+            "duration_sec": 15,
+            "produced_msgs": 6867,
+            "consumed_msgs": 6867,
+            "throughput_msgs_per_sec": 223.97,
+            "throughput_mb_per_sec": 0.8749,
+            "avg_latency_ms": 8958.893,
+            "p95_latency_ms": 14860.736
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 100,
+            "producers_consumers": 1,
+            "duration_sec": 15,
+            "produced_msgs": 76102,
+            "consumed_msgs": 76102,
+            "throughput_msgs_per_sec": 2815.06,
+            "throughput_mb_per_sec": 0.2685,
+            "avg_latency_ms": 6511.343,
+            "p95_latency_ms": 11242.788
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 1024,
+            "producers_consumers": 1,
+            "duration_sec": 15,
+            "produced_msgs": 82340,
+            "consumed_msgs": 82340,
+            "throughput_msgs_per_sec": 2882.06,
+            "throughput_mb_per_sec": 2.8145,
+            "avg_latency_ms": 6659.242,
+            "p95_latency_ms": 12426.151
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 4096,
+            "producers_consumers": 1,
+            "duration_sec": 15,
+            "produced_msgs": 68373,
+            "consumed_msgs": 68373,
+            "throughput_msgs_per_sec": 2499.69,
+            "throughput_mb_per_sec": 9.7644,
+            "avg_latency_ms": 6696.506,
+            "p95_latency_ms": 11528.677
+        }
+    ],
+    "factor_2_pc_scaling_4kb": [
+        {
+            "driver": "database",
+            "payload_bytes": 4096,
+            "producers_consumers": 1,
+            "duration_sec": 15,
+            "produced_msgs": 6467,
+            "consumed_msgs": 6467,
+            "throughput_msgs_per_sec": 212.93,
+            "throughput_mb_per_sec": 0.8318,
+            "avg_latency_ms": 8751.734,
+            "p95_latency_ms": 14632.055
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 4096,
+            "producers_consumers": 3,
+            "duration_sec": 15,
+            "produced_msgs": 13984,
+            "consumed_msgs": 12974,
+            "throughput_msgs_per_sec": 287.41,
+            "throughput_mb_per_sec": 1.1227,
+            "avg_latency_ms": 13518.781,
+            "p95_latency_ms": 30275.006
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 4096,
+            "producers_consumers": 5,
+            "duration_sec": 15,
+            "produced_msgs": 17918,
+            "consumed_msgs": 11215,
+            "throughput_msgs_per_sec": 508.02,
+            "throughput_mb_per_sec": 1.9845,
+            "avg_latency_ms": 3748.06,
+            "p95_latency_ms": 6386.395
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 4096,
+            "producers_consumers": 1,
+            "duration_sec": 15,
+            "produced_msgs": 71208,
+            "consumed_msgs": 71208,
+            "throughput_msgs_per_sec": 2561.48,
+            "throughput_mb_per_sec": 10.0058,
+            "avg_latency_ms": 6829.081,
+            "p95_latency_ms": 12009.475
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 4096,
+            "producers_consumers": 3,
+            "duration_sec": 15,
+            "produced_msgs": 132612,
+            "consumed_msgs": 132612,
+            "throughput_msgs_per_sec": 4683.49,
+            "throughput_mb_per_sec": 18.2949,
+            "avg_latency_ms": 7906.266,
+            "p95_latency_ms": 12588.044
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 4096,
+            "producers_consumers": 5,
+            "duration_sec": 15,
+            "produced_msgs": 166172,
+            "consumed_msgs": 166172,
+            "throughput_msgs_per_sec": 5517.27,
+            "throughput_mb_per_sec": 21.5518,
+            "avg_latency_ms": 9531.108,
+            "p95_latency_ms": 14386.465
+        }
+    ]
+}

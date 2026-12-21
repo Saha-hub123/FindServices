@@ -1,0 +1,18 @@
+{
+  "mode": "optimized",
+  "base_url": "http://findservices.test",
+  "vus": 50,
+  "duration": "30s",
+  "http_reqs_count": 476,
+  "throughput_rps": 14.94,
+  "failed_rate": 0.1113,
+  "latency_ms": {
+    "avg": 3278.26,
+    "min": 1376.87,
+    "p50": 2823.64,
+    "p75": 3667.82,
+    "p95": 5903.05,
+    "p99": 6277.58,
+    "max": 6603.54
+  }
+}

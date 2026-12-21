@@ -1,0 +1,29 @@
+{
+    "benchmark": "Pilar 2 - Maharjan et al. (2023) Queue Throughput & Latency",
+    "duration_per_variant_sec": 300,
+    "throughput_sweep": [],
+    "latency_sweep_32kb": [
+        {
+            "driver": "redis",
+            "payload_bytes": 32768,
+            "target_events_per_sec": 480,
+            "duration_sec": 300,
+            "produced_events": 144004,
+            "consumed_events": 144004,
+            "produce_rate_events_s": 480.01,
+            "sustained_events_per_sec": 479.67,
+            "throughput_mb_per_sec": 14.9897,
+            "latency": {
+                "count": 144004,
+                "mean": 5.675,
+                "p50": 5.082,
+                "p75": 8.123,
+                "p95": 12.32,
+                "p99": 14.533,
+                "min": 0.294,
+                "max": 64.251
+            },
+            "target_mb_per_sec": 15
+        }
+    ]
+}

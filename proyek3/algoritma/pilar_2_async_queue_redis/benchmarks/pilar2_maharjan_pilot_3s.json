@@ -1,0 +1,259 @@
+{
+    "benchmark": "Pilar 2 - Maharjan et al. (2023) Queue Throughput & Latency",
+    "duration_per_variant_sec": 3,
+    "throughput_sweep": [
+        {
+            "driver": "database",
+            "payload_bytes": 10,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 1707,
+            "consumed_events": 1707,
+            "produce_rate_events_s": 568.94,
+            "sustained_events_per_sec": 215.66,
+            "throughput_mb_per_sec": 0.0021,
+            "latency": {
+                "count": 1707,
+                "mean": 2505.173,
+                "p50": 2685.858,
+                "p75": 3445.309,
+                "p95": 4320.877,
+                "p99": 4545.819,
+                "min": 124.78,
+                "max": 4584.026
+            }
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 100,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 1709,
+            "consumed_events": 1709,
+            "produce_rate_events_s": 569.57,
+            "sustained_events_per_sec": 215.13,
+            "throughput_mb_per_sec": 0.0205,
+            "latency": {
+                "count": 1709,
+                "mean": 2526.984,
+                "p50": 2669.845,
+                "p75": 3792.628,
+                "p95": 4500.169,
+                "p99": 4605.414,
+                "min": 20.916,
+                "max": 4632.214
+            }
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 1024,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 1623,
+            "consumed_events": 1623,
+            "produce_rate_events_s": 540.97,
+            "sustained_events_per_sec": 218.92,
+            "throughput_mb_per_sec": 0.2138,
+            "latency": {
+                "count": 1623,
+                "mean": 2281.143,
+                "p50": 2407.411,
+                "p75": 3284.603,
+                "p95": 3951.201,
+                "p99": 4065.716,
+                "min": 14.764,
+                "max": 4094.571
+            }
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 10240,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 1438,
+            "consumed_events": 1438,
+            "produce_rate_events_s": 479.29,
+            "sustained_events_per_sec": 217.46,
+            "throughput_mb_per_sec": 2.1236,
+            "latency": {
+                "count": 1438,
+                "mean": 1809.162,
+                "p50": 1911.503,
+                "p75": 2570.309,
+                "p95": 3073.568,
+                "p99": 3221.453,
+                "min": 20.349,
+                "max": 3257.806
+            }
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 51200,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 694,
+            "consumed_events": 694,
+            "produce_rate_events_s": 231.3,
+            "sustained_events_per_sec": 134.34,
+            "throughput_mb_per_sec": 6.5594,
+            "latency": {
+                "count": 694,
+                "mean": 1327.596,
+                "p50": 1677.576,
+                "p75": 1778.598,
+                "p95": 1826.818,
+                "p99": 1850.881,
+                "min": 42.019,
+                "max": 1864.393
+            }
+        },
+        {
+            "driver": "database",
+            "payload_bytes": 102400,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 666,
+            "consumed_events": 666,
+            "produce_rate_events_s": 221.95,
+            "sustained_events_per_sec": 129.59,
+            "throughput_mb_per_sec": 12.6554,
+            "latency": {
+                "count": 666,
+                "mean": 1226.58,
+                "p50": 1595.231,
+                "p75": 1673.064,
+                "p95": 1726.26,
+                "p99": 1783.326,
+                "min": 24.503,
+                "max": 1811.677
+            }
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 10,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 24907,
+            "consumed_events": 24907,
+            "produce_rate_events_s": 8302.07,
+            "sustained_events_per_sec": 2924.68,
+            "throughput_mb_per_sec": 0.0279,
+            "latency": {
+                "count": 24907,
+                "mean": 2793.351,
+                "p50": 2903.217,
+                "p75": 4075.006,
+                "p95": 4999.828,
+                "p99": 5205.566,
+                "min": 33.189,
+                "max": 5260.538
+            }
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 100,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 25077,
+            "consumed_events": 25077,
+            "produce_rate_events_s": 8358.84,
+            "sustained_events_per_sec": 2824.48,
+            "throughput_mb_per_sec": 0.2694,
+            "latency": {
+                "count": 25077,
+                "mean": 2835.083,
+                "p50": 2862.878,
+                "p75": 4087.086,
+                "p95": 5239.638,
+                "p99": 5478.197,
+                "min": 32.097,
+                "max": 5531.089
+            }
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 1024,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 24879,
+            "consumed_events": 24879,
+            "produce_rate_events_s": 8292.86,
+            "sustained_events_per_sec": 2860.84,
+            "throughput_mb_per_sec": 2.7938,
+            "latency": {
+                "count": 24879,
+                "mean": 2813.389,
+                "p50": 2883.487,
+                "p75": 4122.1,
+                "p95": 5149.118,
+                "p99": 5333.736,
+                "min": 4.295,
+                "max": 5384.256
+            }
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 10240,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 19175,
+            "consumed_events": 19175,
+            "produce_rate_events_s": 6391.52,
+            "sustained_events_per_sec": 2080.92,
+            "throughput_mb_per_sec": 20.3215,
+            "latency": {
+                "count": 19175,
+                "mean": 2875.782,
+                "p50": 2817.492,
+                "p75": 4286.924,
+                "p95": 5611.825,
+                "p99": 5833.998,
+                "min": 5.138,
+                "max": 5883.573
+            }
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 51200,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 8554,
+            "consumed_events": 8554,
+            "produce_rate_events_s": 2851.25,
+            "sustained_events_per_sec": 1284.25,
+            "throughput_mb_per_sec": 62.7075,
+            "latency": {
+                "count": 8554,
+                "mean": 1745.531,
+                "p50": 1812.795,
+                "p75": 2618.716,
+                "p95": 3216.051,
+                "p99": 3328.223,
+                "min": 13.394,
+                "max": 3356.919
+            }
+        },
+        {
+            "driver": "redis",
+            "payload_bytes": 102400,
+            "target_events_per_sec": 0,
+            "duration_sec": 3,
+            "produced_events": 5128,
+            "consumed_events": 5128,
+            "produce_rate_events_s": 1709.28,
+            "sustained_events_per_sec": 821.66,
+            "throughput_mb_per_sec": 80.2401,
+            "latency": {
+                "count": 5128,
+                "mean": 1542.62,
+                "p50": 1564.411,
+                "p75": 2313.558,
+                "p95": 2744.496,
+                "p99": 2860.84,
+                "min": 41.747,
+                "max": 2892.726
+            }
+        }
+    ],
+    "latency_sweep_32kb": []
+}

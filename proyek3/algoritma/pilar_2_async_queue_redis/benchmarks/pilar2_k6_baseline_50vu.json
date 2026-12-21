@@ -1,0 +1,18 @@
+{
+  "mode": "baseline",
+  "base_url": "http://127.0.0.1:8000",
+  "vus": 50,
+  "duration": "30s",
+  "http_reqs_count": 162,
+  "throughput_rps": 2.7,
+  "failed_rate": 0,
+  "latency_ms": {
+    "avg": 16083.72,
+    "min": 360.1,
+    "p50": 16980.67,
+    "p75": 20915.02,
+    "p95": 24216.75,
+    "p99": 24982.56,
+    "max": 25187.69
+  }
+}

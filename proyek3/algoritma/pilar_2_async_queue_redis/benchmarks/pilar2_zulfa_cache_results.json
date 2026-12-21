@@ -1,0 +1,214 @@
+{
+    "benchmark": "Pilar 2 - Zulfa et al. (2024) Adaptasi Look-Aside Redis Caching",
+    "booking_channel_auth_working_sets": [
+        {
+            "working_set_bookings": 10,
+            "baseline_direct_mysql": {
+                "mode": "baseline_mysql_direct",
+                "ops": 1000,
+                "total_time_ms": 434.34,
+                "avg_op_ms": 0.4343,
+                "sql_queries": 1000,
+                "sql_time_ms": 285.73,
+                "cache_hits": 0,
+                "cache_misses": 1000,
+                "hit_ratio_pct": 0
+            },
+            "optimized_redis_readonly": {
+                "mode": "optimized_redis_cache",
+                "write_invalidation_pct": 0,
+                "ops": 1000,
+                "total_time_ms": 69.85,
+                "avg_op_ms": 0.0698,
+                "sql_queries": 10,
+                "sql_time_ms": 3.27,
+                "cache_hits": 990,
+                "cache_misses": 10,
+                "hit_ratio_pct": 99
+            },
+            "optimized_redis_10pct_invalidation": {
+                "mode": "optimized_redis_cache",
+                "write_invalidation_pct": 10,
+                "ops": 1000,
+                "total_time_ms": 168.51,
+                "avg_op_ms": 0.1685,
+                "sql_queries": 110,
+                "sql_time_ms": 45.1,
+                "cache_hits": 890,
+                "cache_misses": 110,
+                "hit_ratio_pct": 89
+            },
+            "sql_reduction_readonly_pct": 99,
+            "speedup_readonly_x": 6.22
+        },
+        {
+            "working_set_bookings": 25,
+            "baseline_direct_mysql": {
+                "mode": "baseline_mysql_direct",
+                "ops": 1000,
+                "total_time_ms": 529.93,
+                "avg_op_ms": 0.5299,
+                "sql_queries": 1000,
+                "sql_time_ms": 355,
+                "cache_hits": 0,
+                "cache_misses": 1000,
+                "hit_ratio_pct": 0
+            },
+            "optimized_redis_readonly": {
+                "mode": "optimized_redis_cache",
+                "write_invalidation_pct": 0,
+                "ops": 1000,
+                "total_time_ms": 107.61,
+                "avg_op_ms": 0.1076,
+                "sql_queries": 25,
+                "sql_time_ms": 15.1,
+                "cache_hits": 975,
+                "cache_misses": 25,
+                "hit_ratio_pct": 97.5
+            },
+            "optimized_redis_10pct_invalidation": {
+                "mode": "optimized_redis_cache",
+                "write_invalidation_pct": 10,
+                "ops": 1000,
+                "total_time_ms": 213.37,
+                "avg_op_ms": 0.2134,
+                "sql_queries": 123,
+                "sql_time_ms": 67.98,
+                "cache_hits": 877,
+                "cache_misses": 123,
+                "hit_ratio_pct": 87.7
+            },
+            "sql_reduction_readonly_pct": 97.5,
+            "speedup_readonly_x": 4.92
+        },
+        {
+            "working_set_bookings": 50,
+            "baseline_direct_mysql": {
+                "mode": "baseline_mysql_direct",
+                "ops": 1000,
+                "total_time_ms": 423.4,
+                "avg_op_ms": 0.4234,
+                "sql_queries": 1000,
+                "sql_time_ms": 279.27,
+                "cache_hits": 0,
+                "cache_misses": 1000,
+                "hit_ratio_pct": 0
+            },
+            "optimized_redis_readonly": {
+                "mode": "optimized_redis_cache",
+                "write_invalidation_pct": 0,
+                "ops": 1000,
+                "total_time_ms": 91.87,
+                "avg_op_ms": 0.0919,
+                "sql_queries": 49,
+                "sql_time_ms": 14.81,
+                "cache_hits": 951,
+                "cache_misses": 49,
+                "hit_ratio_pct": 95.1
+            },
+            "optimized_redis_10pct_invalidation": {
+                "mode": "optimized_redis_cache",
+                "write_invalidation_pct": 10,
+                "ops": 1000,
+                "total_time_ms": 160.31,
+                "avg_op_ms": 0.1603,
+                "sql_queries": 145,
+                "sql_time_ms": 43.32,
+                "cache_hits": 855,
+                "cache_misses": 145,
+                "hit_ratio_pct": 85.5
+            },
+            "sql_reduction_readonly_pct": 95.1,
+            "speedup_readonly_x": 4.61
+        },
+        {
+            "working_set_bookings": 100,
+            "baseline_direct_mysql": {
+                "mode": "baseline_mysql_direct",
+                "ops": 1000,
+                "total_time_ms": 437.41,
+                "avg_op_ms": 0.4374,
+                "sql_queries": 1000,
+                "sql_time_ms": 289.61,
+                "cache_hits": 0,
+                "cache_misses": 1000,
+                "hit_ratio_pct": 0
+            },
+            "optimized_redis_readonly": {
+                "mode": "optimized_redis_cache",
+                "write_invalidation_pct": 0,
+                "ops": 1000,
+                "total_time_ms": 154.26,
+                "avg_op_ms": 0.1543,
+                "sql_queries": 91,
+                "sql_time_ms": 39.25,
+                "cache_hits": 909,
+                "cache_misses": 91,
+                "hit_ratio_pct": 90.9
+            },
+            "optimized_redis_10pct_invalidation": {
+                "mode": "optimized_redis_cache",
+                "write_invalidation_pct": 10,
+                "ops": 1000,
+                "total_time_ms": 260.13,
+                "avg_op_ms": 0.2601,
+                "sql_queries": 179,
+                "sql_time_ms": 87.18,
+                "cache_hits": 821,
+                "cache_misses": 179,
+                "hit_ratio_pct": 82.1
+            },
+            "sql_reduction_readonly_pct": 90.9,
+            "speedup_readonly_x": 2.84
+        }
+    ],
+    "chat_unread_count": {
+        "baseline_direct_mysql": {
+            "mode": "baseline_mysql_direct",
+            "ops": 1000,
+            "total_time_ms": 368.97,
+            "avg_op_ms": 0.369,
+            "sql_queries": 1000,
+            "sql_time_ms": 259.19,
+            "cache_hits": 0,
+            "cache_misses": 1000,
+            "hit_ratio_pct": 0
+        },
+        "optimized_redis_0pct_inv": {
+            "mode": "optimized_redis_cache",
+            "write_invalidation_pct": 0,
+            "ops": 1000,
+            "total_time_ms": 57.96,
+            "avg_op_ms": 0.058,
+            "sql_queries": 2,
+            "sql_time_ms": 0.42,
+            "cache_hits": 998,
+            "cache_misses": 2,
+            "hit_ratio_pct": 99.8
+        },
+        "optimized_redis_5pct_inv": {
+            "mode": "optimized_redis_cache",
+            "write_invalidation_pct": 5,
+            "ops": 1000,
+            "total_time_ms": 86.85,
+            "avg_op_ms": 0.0868,
+            "sql_queries": 52,
+            "sql_time_ms": 14.13,
+            "cache_hits": 948,
+            "cache_misses": 52,
+            "hit_ratio_pct": 94.8
+        },
+        "optimized_redis_10pct_inv": {
+            "mode": "optimized_redis_cache",
+            "write_invalidation_pct": 10,
+            "ops": 1000,
+            "total_time_ms": 110.22,
+            "avg_op_ms": 0.1102,
+            "sql_queries": 102,
+            "sql_time_ms": 24.93,
+            "cache_hits": 898,
+            "cache_misses": 102,
+            "hit_ratio_pct": 89.8
+        }
+    }
+}

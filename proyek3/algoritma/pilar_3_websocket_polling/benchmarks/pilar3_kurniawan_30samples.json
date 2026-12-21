@@ -1,0 +1,927 @@
+{
+  "benchmark": "Pilar 3 - Kurniawan et al. (2025) 30-Sample Delay",
+  "baseline": {
+    "mode": "baseline_http_polling",
+    "base_url": "http://127.0.0.1:8000",
+    "warmup_dropped": 2,
+    "valid_sample_count": 30,
+    "summary": {
+      "n": 30,
+      "mean": 4884.5,
+      "sd": 2475.79,
+      "min": 918.0,
+      "max": 8888.0,
+      "ci95": 924.37,
+      "p50": 4905.0,
+      "p95": 8586.2,
+      "p99": 8866.25
+    },
+    "samples": [
+      {
+        "trigger_index": 3,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "fb496d05-dc7f-4eb0-8c86-7ca8fdac221b",
+        "t_produce": 1797868199055,
+        "t_consume": 1797868207276,
+        "delay_ms": 8221,
+        "sample": 1
+      },
+      {
+        "trigger_index": 4,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "aae42a25-5aac-40ae-8914-bf60944ae885",
+        "t_produce": 1797868210195,
+        "t_consume": 1797868217262,
+        "delay_ms": 7067,
+        "sample": 2
+      },
+      {
+        "trigger_index": 5,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "7b3d7211-fba4-4909-ae4c-1805f04e6f3a",
+        "t_produce": 1797868221260,
+        "t_consume": 1797868227288,
+        "delay_ms": 6028,
+        "sample": 3
+      },
+      {
+        "trigger_index": 6,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "5d6a13fe-d0f5-440c-a5cc-d2a31581f56b",
+        "t_produce": 1797868232444,
+        "t_consume": 1797868237278,
+        "delay_ms": 4834,
+        "sample": 4
+      },
+      {
+        "trigger_index": 7,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "499e931c-e444-455f-8c2b-566c7ccacb3b",
+        "t_produce": 1797868243552,
+        "t_consume": 1797868247276,
+        "delay_ms": 3724,
+        "sample": 5
+      },
+      {
+        "trigger_index": 8,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "2d233cde-9b10-4279-8e93-da22a23512d7",
+        "t_produce": 1797868254662,
+        "t_consume": 1797868257270,
+        "delay_ms": 2608,
+        "sample": 6
+      },
+      {
+        "trigger_index": 9,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "e68b24eb-4def-4ffa-a4d6-dc00d522d290",
+        "t_produce": 1797868265819,
+        "t_consume": 1797868267257,
+        "delay_ms": 1438,
+        "sample": 7
+      },
+      {
+        "trigger_index": 10,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "22291a73-e3aa-4700-85f6-cbdb2900ac24",
+        "t_produce": 1797868268396,
+        "t_consume": 1797868277284,
+        "delay_ms": 8888,
+        "sample": 8
+      },
+      {
+        "trigger_index": 11,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "2a8271ec-ed48-4011-abd4-ef3e34460f95",
+        "t_produce": 1797868279553,
+        "t_consume": 1797868287270,
+        "delay_ms": 7717,
+        "sample": 9
+      },
+      {
+        "trigger_index": 12,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "3d8f9f4c-7c0b-4692-a5a9-52697f6718e8",
+        "t_produce": 1797868290714,
+        "t_consume": 1797868297278,
+        "delay_ms": 6564,
+        "sample": 10
+      },
+      {
+        "trigger_index": 13,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "ca79f784-2f22-4fff-938d-f25928eb42b3",
+        "t_produce": 1797868301817,
+        "t_consume": 1797868307247,
+        "delay_ms": 5430,
+        "sample": 11
+      },
+      {
+        "trigger_index": 14,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "3751483a-86ba-4cc3-a6f4-0ee0de5108c8",
+        "t_produce": 1797868312910,
+        "t_consume": 1797868317250,
+        "delay_ms": 4340,
+        "sample": 12
+      },
+      {
+        "trigger_index": 15,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "611a3437-5037-4825-b465-defe72ee8242",
+        "t_produce": 1797868324062,
+        "t_consume": 1797868327264,
+        "delay_ms": 3202,
+        "sample": 13
+      },
+      {
+        "trigger_index": 16,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "19b8d779-c41e-4a7a-a090-bfba4f736698",
+        "t_produce": 1797868335205,
+        "t_consume": 1797868337258,
+        "delay_ms": 2053,
+        "sample": 14
+      },
+      {
+        "trigger_index": 17,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "1810b16b-d421-4f66-90ac-548f6de92bb2",
+        "t_produce": 1797868346348,
+        "t_consume": 1797868347266,
+        "delay_ms": 918,
+        "sample": 15
+      },
+      {
+        "trigger_index": 18,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "5b0ca72a-e1b4-47b4-9161-223b335c0da5",
+        "t_produce": 1797868348955,
+        "t_consume": 1797868357264,
+        "delay_ms": 8309,
+        "sample": 16
+      },
+      {
+        "trigger_index": 19,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "b52126c8-9519-4a28-b203-e50cb13eda24",
+        "t_produce": 1797868360088,
+        "t_consume": 1797868367271,
+        "delay_ms": 7183,
+        "sample": 17
+      },
+      {
+        "trigger_index": 20,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "80c08890-83ea-4d69-88f0-3d30370f22a3",
+        "t_produce": 1797868371261,
+        "t_consume": 1797868377253,
+        "delay_ms": 5992,
+        "sample": 18
+      },
+      {
+        "trigger_index": 21,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "a60f10f5-feef-45f4-a646-b45e1416af00",
+        "t_produce": 1797868382313,
+        "t_consume": 1797868387289,
+        "delay_ms": 4976,
+        "sample": 19
+      },
+      {
+        "trigger_index": 22,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "6d1a386c-4a44-42b2-b67b-ed797a33f92c",
+        "t_produce": 1797868393512,
+        "t_consume": 1797868397286,
+        "delay_ms": 3774,
+        "sample": 20
+      },
+      {
+        "trigger_index": 23,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "e1e63ad6-1e12-4de8-8e8d-5251c326be22",
+        "t_produce": 1797868404642,
+        "t_consume": 1797868407315,
+        "delay_ms": 2673,
+        "sample": 21
+      },
+      {
+        "trigger_index": 24,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "406e0b2c-ca36-4b97-b105-5905ee7289fb",
+        "t_produce": 1797868415836,
+        "t_consume": 1797868417338,
+        "delay_ms": 1502,
+        "sample": 22
+      },
+      {
+        "trigger_index": 25,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "71c053d8-819c-4c84-9654-799b23be5ec6",
+        "t_produce": 1797868418536,
+        "t_consume": 1797868427349,
+        "delay_ms": 8813,
+        "sample": 23
+      },
+      {
+        "trigger_index": 26,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "ae8cf569-de7f-4f5b-b30a-0bc3ccdfecd8",
+        "t_produce": 1797868429676,
+        "t_consume": 1797868437373,
+        "delay_ms": 7697,
+        "sample": 24
+      },
+      {
+        "trigger_index": 27,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "a1d097e3-9afc-4eed-9163-d6bd1d406062",
+        "t_produce": 1797868440846,
+        "t_consume": 1797868447264,
+        "delay_ms": 6418,
+        "sample": 25
+      },
+      {
+        "trigger_index": 28,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "912eebe3-d110-4807-933b-adfeee2199bb",
+        "t_produce": 1797868451758,
+        "t_consume": 1797868457269,
+        "delay_ms": 5511,
+        "sample": 26
+      },
+      {
+        "trigger_index": 29,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "6c170672-7711-40e9-bcb5-7e70337cbb16",
+        "t_produce": 1797868462893,
+        "t_consume": 1797868467273,
+        "delay_ms": 4380,
+        "sample": 27
+      },
+      {
+        "trigger_index": 30,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "c9639997-e630-415f-9a70-3ca2f6a068b9",
+        "t_produce": 1797868474055,
+        "t_consume": 1797868477262,
+        "delay_ms": 3207,
+        "sample": 28
+      },
+      {
+        "trigger_index": 31,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "e6e6c757-fccc-480b-be98-6f21fabc8a2a",
+        "t_produce": 1797868485168,
+        "t_consume": 1797868487284,
+        "delay_ms": 2116,
+        "sample": 29
+      },
+      {
+        "trigger_index": 32,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "cf8f0ff0-b3fb-49a1-8b31-326880de97e7",
+        "t_produce": 1797868496315,
+        "t_consume": 1797868497267,
+        "delay_ms": 952,
+        "sample": 30
+      }
+    ]
+  },
+  "optimized_queued": {
+    "mode": "optimized_websocket_queued",
+    "base_url": "http://findservices.test",
+    "polling_requests_detected": 0,
+    "warmup_dropped": 2,
+    "valid_sample_count": 30,
+    "summary": {
+      "n": 30,
+      "mean": 36.7,
+      "sd": 16.81,
+      "min": 14.0,
+      "max": 63.0,
+      "ci95": 6.28,
+      "p50": 35.0,
+      "p95": 62.55,
+      "p99": 63.0
+    },
+    "samples": [
+      {
+        "trigger_index": 3,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "4dd6edc2-7d8b-485c-9c61-4de3b87946ef",
+        "t_produce": 1797868511133,
+        "t_consume": 1797868511154,
+        "delay_ms": 21,
+        "sample": 1
+      },
+      {
+        "trigger_index": 4,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "8f4f1bca-31d6-407a-bec4-ac68fdb6898c",
+        "t_produce": 1797868513184,
+        "t_consume": 1797868513247,
+        "delay_ms": 63,
+        "sample": 2
+      },
+      {
+        "trigger_index": 5,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "56a83bdb-b425-4591-b319-fe864f64a562",
+        "t_produce": 1797868515272,
+        "t_consume": 1797868515306,
+        "delay_ms": 34,
+        "sample": 3
+      },
+      {
+        "trigger_index": 6,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "d945504f-bdfa-44cd-b92e-0c17c2fb060d",
+        "t_produce": 1797868517338,
+        "t_consume": 1797868517398,
+        "delay_ms": 60,
+        "sample": 4
+      },
+      {
+        "trigger_index": 7,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "4b86bc1c-efc2-4861-80fe-601608240d49",
+        "t_produce": 1797868519425,
+        "t_consume": 1797868519460,
+        "delay_ms": 35,
+        "sample": 5
+      },
+      {
+        "trigger_index": 8,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "ffd83d30-b910-4ef8-83ca-da8a9e964573",
+        "t_produce": 1797868521492,
+        "t_consume": 1797868521544,
+        "delay_ms": 52,
+        "sample": 6
+      },
+      {
+        "trigger_index": 9,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "9b7a2d60-0e5b-4817-9dcc-b5c2ed99b1d7",
+        "t_produce": 1797868523578,
+        "t_consume": 1797868523593,
+        "delay_ms": 15,
+        "sample": 7
+      },
+      {
+        "trigger_index": 10,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "6ae4ef4e-52e7-49b9-a238-15c764d16e0f",
+        "t_produce": 1797868525625,
+        "t_consume": 1797868525639,
+        "delay_ms": 14,
+        "sample": 8
+      },
+      {
+        "trigger_index": 11,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "9d8d9a9e-06fb-4a21-a3ee-d268c9c3a489",
+        "t_produce": 1797868527683,
+        "t_consume": 1797868527718,
+        "delay_ms": 35,
+        "sample": 9
+      },
+      {
+        "trigger_index": 12,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "13bf38f0-9b59-4e7b-9e42-68637f5a4fc9",
+        "t_produce": 1797868529743,
+        "t_consume": 1797868529759,
+        "delay_ms": 16,
+        "sample": 10
+      },
+      {
+        "trigger_index": 13,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "6180043f-7154-4a9a-b9fc-236facabf2ec",
+        "t_produce": 1797868531784,
+        "t_consume": 1797868531835,
+        "delay_ms": 51,
+        "sample": 11
+      },
+      {
+        "trigger_index": 14,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "de08ba8a-f4cf-448e-b461-05fdceaa8fad",
+        "t_produce": 1797868533862,
+        "t_consume": 1797868533901,
+        "delay_ms": 39,
+        "sample": 12
+      },
+      {
+        "trigger_index": 15,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "b79236ca-e76a-43cb-98fc-0f9a4e39b014",
+        "t_produce": 1797868535940,
+        "t_consume": 1797868536002,
+        "delay_ms": 62,
+        "sample": 13
+      },
+      {
+        "trigger_index": 16,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "c45ab9a2-5824-4948-9091-9baa53d46e73",
+        "t_produce": 1797868538035,
+        "t_consume": 1797868538086,
+        "delay_ms": 51,
+        "sample": 14
+      },
+      {
+        "trigger_index": 17,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "8c5960fa-015f-426a-b8af-6d5fe8989ff0",
+        "t_produce": 1797868540123,
+        "t_consume": 1797868540168,
+        "delay_ms": 45,
+        "sample": 15
+      },
+      {
+        "trigger_index": 18,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "016581ff-cf37-45a9-abaf-feb88c0fbb9d",
+        "t_produce": 1797868542198,
+        "t_consume": 1797868542228,
+        "delay_ms": 30,
+        "sample": 16
+      },
+      {
+        "trigger_index": 19,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "c515b2fe-5462-4ba0-aa4e-8bb9f2b00943",
+        "t_produce": 1797868544267,
+        "t_consume": 1797868544296,
+        "delay_ms": 29,
+        "sample": 17
+      },
+      {
+        "trigger_index": 20,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "bd9cd8c9-5cae-4f32-8410-285853f01291",
+        "t_produce": 1797868546330,
+        "t_consume": 1797868546371,
+        "delay_ms": 41,
+        "sample": 18
+      },
+      {
+        "trigger_index": 21,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "453130b0-3313-4e2a-88ae-7ee48a5ab34a",
+        "t_produce": 1797868548410,
+        "t_consume": 1797868548424,
+        "delay_ms": 14,
+        "sample": 19
+      },
+      {
+        "trigger_index": 22,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "3476afd8-751b-40b9-8394-5424581e8ea3",
+        "t_produce": 1797868550451,
+        "t_consume": 1797868550511,
+        "delay_ms": 60,
+        "sample": 20
+      },
+      {
+        "trigger_index": 23,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "55cee928-2a5f-4654-97bb-59fb6e5af772",
+        "t_produce": 1797868552542,
+        "t_consume": 1797868552556,
+        "delay_ms": 14,
+        "sample": 21
+      },
+      {
+        "trigger_index": 24,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "b455060d-4105-4784-86ca-31a6f8d4ad38",
+        "t_produce": 1797868554584,
+        "t_consume": 1797868554629,
+        "delay_ms": 45,
+        "sample": 22
+      },
+      {
+        "trigger_index": 25,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "dd6aba8f-f49f-42b1-a712-d1d342a72e2a",
+        "t_produce": 1797868556670,
+        "t_consume": 1797868556733,
+        "delay_ms": 63,
+        "sample": 23
+      },
+      {
+        "trigger_index": 26,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "5b35f95f-4425-493e-9aaa-750c1d0eb4dc",
+        "t_produce": 1797868558762,
+        "t_consume": 1797868558777,
+        "delay_ms": 15,
+        "sample": 24
+      },
+      {
+        "trigger_index": 27,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "5d00c771-5a01-4083-ba17-999d9300a0b8",
+        "t_produce": 1797868560799,
+        "t_consume": 1797868560841,
+        "delay_ms": 42,
+        "sample": 25
+      },
+      {
+        "trigger_index": 28,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "9da0a70c-1709-4f17-81ac-89952a1c8f49",
+        "t_produce": 1797868562884,
+        "t_consume": 1797868562919,
+        "delay_ms": 35,
+        "sample": 26
+      },
+      {
+        "trigger_index": 29,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "63ddbbe1-23a9-43b2-8073-e520038aaf89",
+        "t_produce": 1797868564955,
+        "t_consume": 1797868564973,
+        "delay_ms": 18,
+        "sample": 27
+      },
+      {
+        "trigger_index": 30,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "cdb62a37-1a9f-4b02-b6c3-e66dd82b94fb",
+        "t_produce": 1797868567014,
+        "t_consume": 1797868567044,
+        "delay_ms": 30,
+        "sample": 28
+      },
+      {
+        "trigger_index": 31,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "a6f34ed3-23fd-46a5-a122-a05fa9598e70",
+        "t_produce": 1797868569088,
+        "t_consume": 1797868569141,
+        "delay_ms": 53,
+        "sample": 29
+      },
+      {
+        "trigger_index": 32,
+        "http_status": 302,
+        "used_server_sent_at": true,
+        "notification_id": "9028e448-37a2-4296-b34b-d10485988677",
+        "t_produce": 1797868571173,
+        "t_consume": 1797868571192,
+        "delay_ms": 19,
+        "sample": 30
+      }
+    ]
+  },
+  "optimized_direct": {
+    "mode": "optimized_websocket_direct_now",
+    "base_url": "http://findservices.test",
+    "warmup_dropped": 2,
+    "valid_sample_count": 30,
+    "summary": {
+      "n": 30,
+      "mean": 14.23,
+      "sd": 9.08,
+      "min": 5.0,
+      "max": 31.0,
+      "ci95": 3.39,
+      "p50": 11.5,
+      "p95": 29.0,
+      "p99": 30.42
+    },
+    "samples": [
+      {
+        "trigger_index": 3,
+        "t_produce": 1797868573679,
+        "t_consume": 1797868573697,
+        "t_http_fire": 1797868573523,
+        "delay_ms": 18,
+        "sample": 1
+      },
+      {
+        "trigger_index": 4,
+        "t_produce": 1797868574086,
+        "t_consume": 1797868574092,
+        "t_http_fire": 1797868573926,
+        "delay_ms": 6,
+        "sample": 2
+      },
+      {
+        "trigger_index": 5,
+        "t_produce": 1797868574476,
+        "t_consume": 1797868574482,
+        "t_http_fire": 1797868574317,
+        "delay_ms": 6,
+        "sample": 3
+      },
+      {
+        "trigger_index": 6,
+        "t_produce": 1797868574885,
+        "t_consume": 1797868574891,
+        "t_http_fire": 1797868574716,
+        "delay_ms": 6,
+        "sample": 4
+      },
+      {
+        "trigger_index": 7,
+        "t_produce": 1797868575266,
+        "t_consume": 1797868575272,
+        "t_http_fire": 1797868575112,
+        "delay_ms": 6,
+        "sample": 5
+      },
+      {
+        "trigger_index": 8,
+        "t_produce": 1797868575654,
+        "t_consume": 1797868575670,
+        "t_http_fire": 1797868575506,
+        "delay_ms": 16,
+        "sample": 6
+      },
+      {
+        "trigger_index": 9,
+        "t_produce": 1797868576046,
+        "t_consume": 1797868576069,
+        "t_http_fire": 1797868575900,
+        "delay_ms": 23,
+        "sample": 7
+      },
+      {
+        "trigger_index": 10,
+        "t_produce": 1797868576451,
+        "t_consume": 1797868576470,
+        "t_http_fire": 1797868576296,
+        "delay_ms": 19,
+        "sample": 8
+      },
+      {
+        "trigger_index": 11,
+        "t_produce": 1797868576855,
+        "t_consume": 1797868576886,
+        "t_http_fire": 1797868576702,
+        "delay_ms": 31,
+        "sample": 9
+      },
+      {
+        "trigger_index": 12,
+        "t_produce": 1797868577267,
+        "t_consume": 1797868577286,
+        "t_http_fire": 1797868577112,
+        "delay_ms": 19,
+        "sample": 10
+      },
+      {
+        "trigger_index": 13,
+        "t_produce": 1797868577663,
+        "t_consume": 1797868577669,
+        "t_http_fire": 1797868577506,
+        "delay_ms": 6,
+        "sample": 11
+      },
+      {
+        "trigger_index": 14,
+        "t_produce": 1797868578035,
+        "t_consume": 1797868578042,
+        "t_http_fire": 1797868577888,
+        "delay_ms": 7,
+        "sample": 12
+      },
+      {
+        "trigger_index": 15,
+        "t_produce": 1797868578418,
+        "t_consume": 1797868578423,
+        "t_http_fire": 1797868578268,
+        "delay_ms": 5,
+        "sample": 13
+      },
+      {
+        "trigger_index": 16,
+        "t_produce": 1797868578800,
+        "t_consume": 1797868578807,
+        "t_http_fire": 1797868578652,
+        "delay_ms": 7,
+        "sample": 14
+      },
+      {
+        "trigger_index": 17,
+        "t_produce": 1797868579182,
+        "t_consume": 1797868579188,
+        "t_http_fire": 1797868579033,
+        "delay_ms": 6,
+        "sample": 15
+      },
+      {
+        "trigger_index": 18,
+        "t_produce": 1797868579574,
+        "t_consume": 1797868579601,
+        "t_http_fire": 1797868579420,
+        "delay_ms": 27,
+        "sample": 16
+      },
+      {
+        "trigger_index": 19,
+        "t_produce": 1797868579999,
+        "t_consume": 1797868580028,
+        "t_http_fire": 1797868579843,
+        "delay_ms": 29,
+        "sample": 17
+      },
+      {
+        "trigger_index": 20,
+        "t_produce": 1797868580415,
+        "t_consume": 1797868580433,
+        "t_http_fire": 1797868580259,
+        "delay_ms": 18,
+        "sample": 18
+      },
+      {
+        "trigger_index": 21,
+        "t_produce": 1797868580808,
+        "t_consume": 1797868580826,
+        "t_http_fire": 1797868580659,
+        "delay_ms": 18,
+        "sample": 19
+      },
+      {
+        "trigger_index": 22,
+        "t_produce": 1797868581197,
+        "t_consume": 1797868581226,
+        "t_http_fire": 1797868581049,
+        "delay_ms": 29,
+        "sample": 20
+      },
+      {
+        "trigger_index": 23,
+        "t_produce": 1797868581603,
+        "t_consume": 1797868581608,
+        "t_http_fire": 1797868581451,
+        "delay_ms": 5,
+        "sample": 21
+      },
+      {
+        "trigger_index": 24,
+        "t_produce": 1797868581985,
+        "t_consume": 1797868581992,
+        "t_http_fire": 1797868581829,
+        "delay_ms": 7,
+        "sample": 22
+      },
+      {
+        "trigger_index": 25,
+        "t_produce": 1797868582369,
+        "t_consume": 1797868582386,
+        "t_http_fire": 1797868582220,
+        "delay_ms": 17,
+        "sample": 23
+      },
+      {
+        "trigger_index": 26,
+        "t_produce": 1797868582768,
+        "t_consume": 1797868582774,
+        "t_http_fire": 1797868582618,
+        "delay_ms": 6,
+        "sample": 24
+      },
+      {
+        "trigger_index": 27,
+        "t_produce": 1797868583162,
+        "t_consume": 1797868583185,
+        "t_http_fire": 1797868583005,
+        "delay_ms": 23,
+        "sample": 25
+      },
+      {
+        "trigger_index": 28,
+        "t_produce": 1797868583569,
+        "t_consume": 1797868583598,
+        "t_http_fire": 1797868583420,
+        "delay_ms": 29,
+        "sample": 26
+      },
+      {
+        "trigger_index": 29,
+        "t_produce": 1797868583967,
+        "t_consume": 1797868583973,
+        "t_http_fire": 1797868583821,
+        "delay_ms": 6,
+        "sample": 27
+      },
+      {
+        "trigger_index": 30,
+        "t_produce": 1797868584352,
+        "t_consume": 1797868584372,
+        "t_http_fire": 1797868584203,
+        "delay_ms": 20,
+        "sample": 28
+      },
+      {
+        "trigger_index": 31,
+        "t_produce": 1797868584761,
+        "t_consume": 1797868584767,
+        "t_http_fire": 1797868584608,
+        "delay_ms": 6,
+        "sample": 29
+      },
+      {
+        "trigger_index": 32,
+        "t_produce": 1797868585151,
+        "t_consume": 1797868585157,
+        "t_http_fire": 1797868585002,
+        "delay_ms": 6,
+        "sample": 30
+      }
+    ]
+  },
+  "statistical_comparison": {
+    "polling_vs_ws_queued": {
+      "comparison": "Polling 10s vs WebSocket Queued (Redis)",
+      "baseline_mean": 4884.5,
+      "optimized_mean": 36.7,
+      "reduction_pct": 99.25,
+      "speedup_x": 133.09,
+      "shapiro_p_baseline": 0.21251521318328087,
+      "shapiro_p_optimized": 0.027074188706867213,
+      "test": "Mann-Whitney U",
+      "p_value": 2.993461776053235e-11,
+      "cohens_d": 2.769
+    },
+    "polling_vs_ws_direct": {
+      "comparison": "Polling 10s vs WebSocket Direct (ShouldBroadcastNow)",
+      "baseline_mean": 4884.5,
+      "optimized_mean": 14.23,
+      "reduction_pct": 99.71,
+      "speedup_x": 343.17,
+      "shapiro_p_baseline": 0.21251521318328087,
+      "shapiro_p_optimized": 0.00019199304080512434,
+      "test": "Mann-Whitney U",
+      "p_value": 2.6961093014390475e-11,
+      "cohens_d": 2.782
+    }
+  }
+}
