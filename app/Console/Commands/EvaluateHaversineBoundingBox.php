@@ -8,172 +8,115 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 /**
- * Evaluasi komprehensif algoritma Haversine Formula & Bounding Box Pre-Filtering
- * mengacu langsung pada dua jurnal rujukan:
- * - Jovanovic, Lazovic & Minic (2015) [624-628.pdf]: Akurasi Haversine vs Great Circle
- *   serta perbandingan waktu eksekusi SQL (Code 1-4: non-bbox vs bbox, indexed vs non-indexed, stored procedure).
- * - Pandey dkk. (2021) [s41019-020-00147-9.pdf]: Paradigma Filter-and-Refine, False Drops Ratio,
- *   Pruning Efficiency, serta distorsi Planar Euclidean vs Spherical Geometry.
+ * Benchmark perbandingan performa Haversine Formula tanpa Bounding Box vs
+ * Bounding Box (tanpa indeks) vs Bounding Box dengan indeks numerik standar
+ * (status, latitude, longitude) pada MySQL.
+ *
+ * Mengacu pada perbandingan eksekusi SQL Haversine tanpa vs dengan Bounding Box
+ * pada Jovanovic, Lazovic & Minic (2015) [SYNTHESIS 2015, hlm. 624-628] serta
+ * skema dua tahap filter-and-refine (Pandey dkk., 2021) sesuai Bab 2.3 FindServices.
  */
 class EvaluateHaversineBoundingBox extends Command
 {
     protected $signature = 'spatial:evaluate
-        {--rows=50000 : Jumlah baris maksimum pada tabel uji terisolasi (default 50000)}
-        {--iterations=7 : Jumlah pengulangan per variasi query untuk median/rata-rata}
-        {--out=proyek3/haversine & bounding box/haversine_evaluation_results.json : Path output JSON}';
+        {--scales=5000,50000,200000 : Daftar skala jumlah baris tabel uji (pisahkan koma)}
+        {--radii=1,5,10,25 : Daftar radius pencarian dalam km (pisahkan koma)}
+        {--iterations=7 : Jumlah pengulangan per variasi kueri (setelah 1 warm-up)}
+        {--out=storage/app/haversine_benchmark_results.json : Path output JSON hasil benchmark}
+        {--report=storage/app/haversine_benchmark_report.md : Path output Markdown laporan benchmark}';
 
-    protected $description = 'Menjalankan benchmark akurasi geodesik, pruning/false-drops, dan kecepatan query Haversine + Bounding Box (MySQL)';
+    protected $description = 'Menjalankan benchmark waktu eksekusi Haversine Formula dan Bounding Box Pre-Filtering pada MySQL';
 
     private const BENCH_TABLE = 'bench_spatial_services';
-    private const BENCH_PROC = 'bench_sp_haversine_bbox';
+    private const CENTER_LAT = -6.9175;
+    private const CENTER_LNG = 107.6191;
 
     public function handle(ServiceRankingService $rankingService): int
     {
         if (DB::getDriverName() !== 'mysql') {
-            $this->error('Command spatial:evaluate membutuhkan koneksi MySQL untuk menguji index B-Tree & Stored Procedure.');
+            $this->error('Command spatial:evaluate hanya mendukung driver MySQL.');
 
             return self::FAILURE;
         }
 
-        $maxRows = max(5000, (int) $this->option('rows'));
-        $iterations = max(3, (int) $this->option('iterations'));
+        set_time_limit(0);
+        ini_set('memory_limit', '1024M');
+        DB::disableQueryLog();
 
-        $this->info('=== EVALUASI ALGORITMA HAVERSINE & BOUNDING BOX ===');
+        $scales = array_values(array_filter(
+            array_map(static fn (string $v): int => max(1000, (int) trim($v)), explode(',', (string) $this->option('scales')))
+        ));
+        $radii = array_values(array_filter(
+            array_map(static fn (string $v): float => max(0.5, (float) trim($v)), explode(',', (string) $this->option('radii')))
+        ));
+        $iterations = max(1, (int) $this->option('iterations'));
 
-        $geodesicAccuracy = $this->runGeodesicAccuracyComparison();
-        $planarDistortion = $this->runPlanarVsSphericalDistortion();
+        $version = DB::selectOne('SELECT VERSION() AS v')->v ?? '-';
+        $this->info("MySQL Version: {$version} | Skala: " . implode(', ', $scales) . ' baris | Radius: ' . implode(', ', $radii) . " km | Pengulangan: {$iterations}x");
 
-        $filterAndRefine = [];
-        $sqlBenchmarks = [];
+        $allResults = [];
+        $scaleSummaries = [];
 
         try {
-            // Skala 1: N = 5.000 (meniru skala > 5.000 record pada Jovanovic dkk., 2015)
-            $this->prepareSpatialTable(5000);
-            $sqlBenchmarks['n_5000'] = $this->runSqlQueryBenchmarks($rankingService, 5000, $iterations);
-            $filterAndRefine['n_5000'] = $this->runFilterAndRefineMetrics($rankingService, 5000);
+            foreach ($scales as $totalRows) {
+                $this->info('');
+                $this->info('Menyiapkan tabel uji terisolasi (' . number_format($totalRows, 0, ',', '.') . ' baris) tanpa menyentuh tabel services asli...');
+                $loadSec = $this->prepareSpatialTable($totalRows);
+                $this->line("  Data dimuat dalam {$loadSec} detik.");
 
-            // Skala 2: N = maxRows (default 50.000, meniru uji variasi kardinalitas & selektivitas Pandey dkk., 2021)
-            $this->prepareSpatialTable($maxRows);
-            $sqlBenchmarks['n_' . $maxRows] = $this->runSqlQueryBenchmarks($rankingService, $maxRows, $iterations);
-            $filterAndRefine['n_' . $maxRows] = $this->runFilterAndRefineMetrics($rankingService, $maxRows);
+                $scaleRows = $this->benchmarkScale($rankingService, $totalRows, $radii, $iterations);
+                $allResults = array_merge($allResults, $scaleRows);
+                $scaleSummaries[] = $this->summarizeScale($totalRows, $scaleRows);
+            }
         } finally {
-            DB::statement('DROP PROCEDURE IF EXISTS `' . self::BENCH_PROC . '`');
             DB::statement('DROP TABLE IF EXISTS `' . self::BENCH_TABLE . '`');
         }
 
-        $report = [
+        $payload = [
             'generated_at' => now()->toIso8601String(),
-            'mysql_version' => DB::selectOne('SELECT VERSION() AS v')->v ?? '-',
-            'earth_radius_findservices_km' => ServiceRankingService::EARTH_RADIUS_KM,
-            'iterations_per_query' => $iterations,
-            'geodesic_accuracy_jovanovic_2015' => $geodesicAccuracy,
-            'planar_vs_spherical_distortion_pandey_2021' => $planarDistortion,
-            'filter_and_refine_pandey_2021' => $filterAndRefine,
-            'sql_execution_benchmarks_jovanovic_2015' => $sqlBenchmarks,
+            'environment' => [
+                'mysql_version' => $version,
+                'php_version' => PHP_VERSION,
+                'os' => php_uname('s') . ' ' . php_uname('r') . ' ' . php_uname('m'),
+            ],
+            'config' => [
+                'scales' => $scales,
+                'radii_km' => $radii,
+                'iterations_per_query' => $iterations,
+                'warmup_runs' => 1,
+                'center_point' => [
+                    'label' => 'Kota Bandung',
+                    'latitude' => self::CENTER_LAT,
+                    'longitude' => self::CENTER_LNG,
+                ],
+                'earth_radius_km' => ServiceRankingService::EARTH_RADIUS_KM,
+            ],
+            'scale_summaries' => $scaleSummaries,
+            'details' => $allResults,
         ];
 
-        $outPath = base_path((string) $this->option('out'));
-        File::ensureDirectoryExists(dirname($outPath));
-        File::put($outPath, json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $jsonPath = base_path((string) $this->option('out'));
+        $reportPath = base_path((string) $this->option('report'));
 
-        $this->info("Hasil evaluasi Haversine & Bounding Box tersimpan di: {$outPath}");
+        File::ensureDirectoryExists(dirname($jsonPath));
+        File::put($jsonPath, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        File::ensureDirectoryExists(dirname($reportPath));
+        $this->writeMarkdownReport($reportPath, $payload);
+
+        $this->renderSummary($allResults, $reportPath, $jsonPath);
 
         return self::SUCCESS;
     }
 
     /**
-     * Menguji 6 pasangan koordinat Belgrade asli dari Tabel Examples 1-6 Jovanovic dkk. (2015) hlm. 626-627
-     * serta 3 pasangan koordinat lokal FindServices.
+     * Membuat tabel uji sementara berisi koordinat realistis layanan di sekitar Bandung dan Pulau Jawa.
      */
-    private function runGeodesicAccuracyComparison(): array
+    private function prepareSpatialTable(int $totalRows): float
     {
-        $examples = [
-            ['label' => 'Ex 1: Slavija <-> 261 Kumodraska', 'lat1' => 44.8025144, 'lon1' => 20.46637058, 'lat2' => 44.75934854, 'lon2' => 20.49657059, 'vincenty_m' => 5359.439, 'paper_hav_m' => 5359.086],
-            ['label' => 'Ex 2: Slavija <-> 32 Danijelova', 'lat1' => 44.8025144, 'lon1' => 20.46637058, 'lat2' => 44.78217773, 'lon2' => 20.47881603, 'vincenty_m' => 2465.224, 'paper_hav_m' => 2465.385],
-            ['label' => 'Ex 3: Slavija <-> 7 Dusana Popovica', 'lat1' => 44.8025144, 'lon1' => 20.46637058, 'lat2' => 44.79060716, 'lon2' => 20.51792264, 'vincenty_m' => 4288.330, 'paper_hav_m' => 4277.791],
-            ['label' => 'Ex 4: 32 Danijelova <-> 261 Kumodraska', 'lat1' => 44.78217773, 'lon1' => 20.47881603, 'lat2' => 44.75934854, 'lon2' => 20.49657059, 'vincenty_m' => 2900.245, 'paper_hav_m' => 2899.706],
-            ['label' => 'Ex 5: 32 Danijelova <-> 7 Dusana Popovica', 'lat1' => 44.78217773, 'lon1' => 20.47881603, 'lat2' => 44.79060716, 'lon2' => 20.51792264, 'vincenty_m' => 3233.526, 'paper_hav_m' => 3225.458],
-            ['label' => 'Ex 6: 261 Kumodraska <-> 7 Dusana Popovica', 'lat1' => 44.75934854, 'lon1' => 20.49657059, 'lat2' => 44.79060716, 'lon2' => 20.51792264, 'vincenty_m' => 3863.032, 'paper_hav_m' => 3862.879],
-        ];
+        $t0 = hrtime(true);
 
-        $rows = [];
-        foreach ($examples as $ex) {
-            // Gunakan R = 6378 km seperti Jovanovic Sec 3.3, plus evaluasi R = 6371 km (FindServices) via MySQL SQL
-            $sqlRow = DB::selectOne(
-                'SELECT
-                    (2 * 6378000 * ASIN(SQRT(POW(SIN((RADIANS(?) - RADIANS(?))/2), 2) + COS(RADIANS(?)) * COS(RADIANS(?)) * POW(SIN((RADIANS(?) - RADIANS(?))/2), 2)))) AS hav_6378_m,
-                    (2 * 6371000 * ASIN(SQRT(POW(SIN((RADIANS(?) - RADIANS(?))/2), 2) + COS(RADIANS(?)) * COS(RADIANS(?)) * POW(SIN((RADIANS(?) - RADIANS(?))/2), 2)))) AS hav_6371_m,
-                    (6378000 * ACOS(LEAST(1.0, COS(RADIANS(?)) * COS(RADIANS(?)) * COS(RADIANS(?) - RADIANS(?)) + SIN(RADIANS(?)) * SIN(RADIANS(?))))) AS gc_6378_m',
-                [
-                    $ex['lat2'], $ex['lat1'], $ex['lat1'], $ex['lat2'], $ex['lon2'], $ex['lon1'],
-                    $ex['lat2'], $ex['lat1'], $ex['lat1'], $ex['lat2'], $ex['lon2'], $ex['lon1'],
-                    $ex['lat1'], $ex['lat2'], $ex['lon2'], $ex['lon1'], $ex['lat1'], $ex['lat2'],
-                ]
-            );
-
-            $rows[] = [
-                'pair' => $ex['label'],
-                'vincenty_ref_m' => $ex['vincenty_m'],
-                'sql_haversine_6378_m' => round((float) $sqlRow->hav_6378_m, 3),
-                'sql_great_circle_6378_m' => round((float) $sqlRow->gc_6378_m, 3),
-                'sql_haversine_6371_m' => round((float) $sqlRow->hav_6371_m, 3),
-                'diff_vs_vincenty_6378_m' => round(abs((float) $sqlRow->hav_6378_m - $ex['vincenty_m']), 3),
-                'diff_pct_6371_vs_vincenty' => round((abs((float) $sqlRow->hav_6371_m - $ex['vincenty_m']) / $ex['vincenty_m']) * 100, 3),
-            ];
-        }
-
-        // Uji titik identik (0 meter) pada MySQL untuk memastikan anti-NaN
-        $zeroCheck = DB::selectOne(
-            'SELECT (2 * 6371 * ASIN(SQRT(CASE WHEN (POW(SIN((RADIANS(-6.9175) - RADIANS(-6.9175))/2), 2) + COS(RADIANS(-6.9175)) * COS(RADIANS(-6.9175)) * POW(SIN((RADIANS(107.6191) - RADIANS(107.6191))/2), 2)) > 1.0 THEN 1.0 ELSE (POW(SIN((RADIANS(-6.9175) - RADIANS(-6.9175))/2), 2) + COS(RADIANS(-6.9175)) * COS(RADIANS(-6.9175)) * POW(SIN((RADIANS(107.6191) - RADIANS(107.6191))/2), 2)) END))) AS zero_km'
-        );
-
-        return [
-            'belgrade_pairs' => $rows,
-            'identical_point_distance_km' => (float) $zeroCheck->zero_km,
-        ];
-    }
-
-    /**
-     * Membandingkan distorsi Euclidean datar vs Haversine bola pada lintang ekuator (Bandung)
-     * dan lintang tinggi (mengilustrasikan argumen Pandey dkk., 2021 Bagian 2.2).
-     */
-    private function runPlanarVsSphericalDistortion(): array
-    {
-        $cases = [
-            ['label' => 'Bandung Timur-Barat (delta_lon = 0.09 deg)', 'lat1' => -6.9175, 'lon1' => 107.5741, 'lat2' => -6.9175, 'lon2' => 107.6641],
-            ['label' => 'Jakarta Utara-Selatan (delta_lat = 0.09 deg)', 'lat1' => -6.1500, 'lon1' => 106.8166, 'lat2' => -6.2400, 'lon2' => 106.8166],
-            ['label' => 'Lintang Tinggi 60 deg LU (Oslo, delta_lon = 0.09 deg)', 'lat1' => 59.9139, 'lon1' => 10.7000, 'lat2' => 59.9139, 'lon2' => 10.7900],
-        ];
-
-        $out = [];
-        foreach ($cases as $c) {
-            $dLat = deg2rad($c['lat2'] - $c['lat1']);
-            $dLon = deg2rad($c['lon2'] - $c['lon1']);
-            $a = sin($dLat / 2) ** 2 + cos(deg2rad($c['lat1'])) * cos(deg2rad($c['lat2'])) * (sin($dLon / 2) ** 2);
-            $haversineKm = 2.0 * ServiceRankingService::EARTH_RADIUS_KM * asin(sqrt($a));
-
-            // Jarak Euclidean naif pada koordinat derajat lalu dikali konversi ekuator 111.32 km/deg
-            $naiveDeg = sqrt(($c['lat2'] - $c['lat1']) ** 2 + ($c['lon2'] - $c['lon1']) ** 2);
-            $naivePlanarKm = $naiveDeg * 111.32;
-            $errorPct = $haversineKm > 0 ? abs($naivePlanarKm - $haversineKm) / $haversineKm * 100.0 : 0.0;
-
-            $out[] = [
-                'case' => $c['label'],
-                'raw_euclidean_deg' => round($naiveDeg, 5),
-                'naive_planar_equatorial_km' => round($naivePlanarKm, 3),
-                'haversine_spherical_km' => round($haversineKm, 3),
-                'naive_planar_error_pct' => round($errorPct, 2),
-            ];
-        }
-
-        return $out;
-    }
-
-    private function prepareSpatialTable(int $rows): void
-    {
-        DB::statement('DROP PROCEDURE IF EXISTS `' . self::BENCH_PROC . '`');
         DB::statement('DROP TABLE IF EXISTS `' . self::BENCH_TABLE . '`');
-
         DB::statement('CREATE TABLE `' . self::BENCH_TABLE . '` (
             `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             `status` ENUM(\'active\',\'inactive\') NOT NULL DEFAULT \'active\',
@@ -181,63 +124,77 @@ class EvaluateHaversineBoundingBox extends Command
             `longitude` DECIMAL(11, 8) NOT NULL
         ) ENGINE=InnoDB');
 
-        // Sebar koordinat realistis di sekitar Pulau Jawa (radius +/- 1.5 deg ~165 km dari Bandung)
         mt_srand(424242);
-        $chunkSize = 1000;
-        for ($offset = 0; $offset < $rows; $offset += $chunkSize) {
-            $batch = [];
-            $upper = min($chunkSize, $rows - $offset);
-            for ($i = 0; $i < $upper; $i++) {
-                // 30% klaster Bandung/Jakarta (agar ada kandidat dekat), 70% menyebar di Jawa
-                if (($offset + $i) % 10 < 3) {
-                    $lat = -6.9175 + (mt_rand(-2200, 2200) / 10000.0); // +/- 0.22 deg (~24 km)
-                    $lng = 107.6191 + (mt_rand(-2200, 2200) / 10000.0);
-                } else {
-                    $lat = -6.9175 + (mt_rand(-15000, 15000) / 10000.0); // +/- 1.5 deg (~166 km)
-                    $lng = 107.6191 + (mt_rand(-25000, 25000) / 10000.0);
-                }
+        $chunkSize = 2000;
 
-                $batch[] = [
-                    'status' => ($offset + $i) % 10 === 9 ? 'inactive' : 'active',
-                    'latitude' => round($lat, 8),
-                    'longitude' => round($lng, 8),
-                ];
+        DB::beginTransaction();
+        try {
+            for ($offset = 0; $offset < $totalRows; $offset += $chunkSize) {
+                $batch = [];
+                $upper = min($chunkSize, $totalRows - $offset);
+                for ($i = 0; $i < $upper; $i++) {
+                    // 30% terkonsentrasi di sekitar Bandung (+/- 0,22 deg ~24 km), 70% tersebar di Pulau Jawa
+                    if (($offset + $i) % 10 < 3) {
+                        $lat = self::CENTER_LAT + (mt_rand(-2200, 2200) / 10000.0);
+                        $lng = self::CENTER_LNG + (mt_rand(-2200, 2200) / 10000.0);
+                    } else {
+                        $lat = self::CENTER_LAT + (mt_rand(-15000, 15000) / 10000.0);
+                        $lng = self::CENTER_LNG + (mt_rand(-25000, 25000) / 10000.0);
+                    }
+
+                    $batch[] = [
+                        'status' => ($offset + $i) % 10 === 9 ? 'inactive' : 'active',
+                        'latitude' => round($lat, 8),
+                        'longitude' => round($lng, 8),
+                    ];
+                }
+                DB::table(self::BENCH_TABLE)->insert($batch);
             }
-            DB::table(self::BENCH_TABLE)->insert($batch);
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
 
-        // Stored procedure meniru Code 4 Jovanovic dkk. (2015) hlm. 628
-        DB::unprepared('
-            CREATE PROCEDURE `' . self::BENCH_PROC . '`(IN orig_lat DOUBLE, IN orig_lon DOUBLE, IN rad_km DOUBLE, IN min_lat DOUBLE, IN max_lat DOUBLE, IN min_lon DOUBLE, IN max_lon DOUBLE)
-            BEGIN
-                SELECT id,
-                    (2 * 6371 * ASIN(SQRT(
-                        POW(SIN((RADIANS(latitude) - RADIANS(orig_lat)) / 2), 2) +
-                        COS(RADIANS(orig_lat)) * COS(RADIANS(latitude)) *
-                        POW(SIN((RADIANS(longitude) - RADIANS(orig_lon)) / 2), 2)
-                    ))) AS distance
-                FROM `' . self::BENCH_TABLE . '`
-                WHERE status = \'active\'
-                  AND latitude BETWEEN min_lat AND max_lat
-                  AND longitude BETWEEN min_lon AND max_lon
-                HAVING distance <= rad_km
-                ORDER BY distance ASC;
-            END
-        ');
+        DB::statement('ANALYZE TABLE `' . self::BENCH_TABLE . '`');
+
+        return round((hrtime(true) - $t0) / 1e9, 2);
     }
 
     /**
-     * Mengukur rasio False Drops & Pruning Efficiency per Pandey dkk. (2021) Bagian 7.1.
+     * Mengukur 3 konfigurasi kueri untuk seluruh radius pada 1 skala jumlah baris:
+     * 1) Haversine tanpa Bounding Box (baseline)
+     * 2) Haversine + Bounding Box tanpa indeks koordinat
+     * 3) Haversine + Bounding Box + indeks numerik standar (status, latitude, longitude)
+     *
+     * @param  list<float>  $radii
+     * @return list<array<string, mixed>>
      */
-    private function runFilterAndRefineMetrics(ServiceRankingService $rankingService, int $totalRows): array
+    private function benchmarkScale(ServiceRankingService $rankingService, int $totalRows, array $radii, int $iterations): array
     {
-        $centerLat = -6.9175;
-        $centerLng = 107.6191;
-        $radii = [1.0, 5.0, 10.0, 25.0];
-        $metrics = [];
+        $lat = self::CENTER_LAT;
+        $lng = self::CENTER_LNG;
+        $havExpr = $this->haversineSql();
 
-        foreach ($radii as $r) {
-            $box = $rankingService->computeBoundingBox($centerLat, $centerLng, $r);
+        $sqlNoBox = "SELECT id, {$havExpr} AS distance FROM `" . self::BENCH_TABLE . "` WHERE status = 'active' HAVING distance <= ? ORDER BY distance ASC";
+        $sqlWithBox = "SELECT id, {$havExpr} AS distance FROM `" . self::BENCH_TABLE . "` WHERE status = 'active' AND latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? HAVING distance <= ? ORDER BY distance ASC";
+
+        $activeRows = (int) DB::table(self::BENCH_TABLE)->where('status', 'active')->count();
+        $perRadius = [];
+
+        // Tahap A: sebelum indeks (Tanpa Bounding Box & Bounding Box Tanpa Indeks)
+        foreach ($radii as $radius) {
+            $box = $rankingService->computeBoundingBox($lat, $lng, $radius);
+
+            [$noBoxMs, $noBoxCount] = $this->measureQuery(
+                fn () => DB::select($sqlNoBox, [$lat, $lat, $lng, $radius]),
+                $iterations
+            );
+
+            [$bboxNoIdxMs, $bboxNoIdxCount] = $this->measureQuery(
+                fn () => DB::select($sqlWithBox, [$lat, $lat, $lng, $box['min_lat'], $box['max_lat'], $box['min_lng'], $box['max_lng'], $radius]),
+                $iterations
+            );
 
             $bboxCandidates = (int) DB::table(self::BENCH_TABLE)
                 ->where('status', 'active')
@@ -245,128 +202,214 @@ class EvaluateHaversineBoundingBox extends Command
                 ->whereBetween('longitude', [$box['min_lng'], $box['max_lng']])
                 ->count();
 
-            $hitRow = DB::selectOne(
-                'SELECT COUNT(*) AS hits FROM (
-                    SELECT (2 * 6371 * ASIN(SQRT(
-                        POW(SIN((RADIANS(latitude) - RADIANS(?)) / 2), 2) +
-                        COS(RADIANS(?)) * COS(RADIANS(latitude)) *
-                        POW(SIN((RADIANS(longitude) - RADIANS(?)) / 2), 2)
-                    ))) AS distance
-                    FROM `' . self::BENCH_TABLE . '`
-                    WHERE status = \'active\'
-                      AND latitude BETWEEN ? AND ?
-                      AND longitude BETWEEN ? AND ?
-                    HAVING distance <= ?
-                ) AS refined',
-                [$centerLat, $centerLat, $centerLng, $box['min_lat'], $box['max_lat'], $box['min_lng'], $box['max_lng'], $r]
-            );
-            $hits = (int) ($hitRow->hits ?? 0);
-            $falseDrops = max(0, $bboxCandidates - $hits);
-
-            $metrics[] = [
-                'radius_km' => $r,
+            $perRadius[(string) $radius] = [
                 'total_rows' => $totalRows,
+                'active_rows' => $activeRows,
+                'radius_km' => $radius,
+                'box' => $box,
+                'no_bbox_ms' => $noBoxMs,
+                'bbox_no_index_ms' => $bboxNoIdxMs,
+                'no_bbox_rows' => $noBoxCount,
+                'bbox_no_index_rows' => $bboxNoIdxCount,
                 'bbox_candidates' => $bboxCandidates,
-                'candidate_hits' => $hits,
-                'false_drops' => $falseDrops,
-                'false_drop_ratio' => $hits > 0 ? round($falseDrops / $hits, 4) : 0.0,
-                'pruning_efficiency_pct' => round(((($totalRows - $bboxCandidates) / $totalRows) * 100), 2),
             ];
         }
 
-        return $metrics;
+        // Tahap B: tambahkan indeks numerik standar (status, latitude, longitude) sesuai migrasi FindServices
+        DB::statement('ALTER TABLE `' . self::BENCH_TABLE . '` ADD INDEX `bench_status_lat_lng_idx` (`status`, `latitude`, `longitude`)');
+        DB::statement('ANALYZE TABLE `' . self::BENCH_TABLE . '`');
+
+        $rows = [];
+        foreach ($radii as $radius) {
+            $rec = $perRadius[(string) $radius];
+            $box = $rec['box'];
+
+            [$bboxIdxMs, $bboxIdxCount] = $this->measureQuery(
+                fn () => DB::select($sqlWithBox, [$lat, $lat, $lng, $box['min_lat'], $box['max_lat'], $box['min_lng'], $box['max_lng'], $radius]),
+                $iterations
+            );
+
+            $noBoxMs = $rec['no_bbox_ms'];
+            $bboxNoIdxMs = $rec['bbox_no_index_ms'];
+            $bboxCandidates = $rec['bbox_candidates'];
+            $hits = $bboxIdxCount;
+            $cornerExcluded = max(0, $bboxCandidates - $hits);
+            $filteredOutPct = round((($totalRows - $bboxCandidates) / $totalRows) * 100, 2);
+            $exactMatch = ($rec['no_bbox_rows'] === $rec['bbox_no_index_rows']) && ($rec['no_bbox_rows'] === $hits);
+
+            $rows[] = [
+                'total_rows' => $totalRows,
+                'active_rows' => $activeRows,
+                'radius_km' => $radius,
+                'no_bbox_ms' => $noBoxMs,
+                'bbox_no_index_ms' => $bboxNoIdxMs,
+                'bbox_indexed_ms' => $bboxIdxMs,
+                'diff_no_index_ms' => round($noBoxMs - $bboxNoIdxMs, 2),
+                'speedup_no_index_x' => $bboxNoIdxMs > 0 ? round($noBoxMs / $bboxNoIdxMs, 2) : 0.0,
+                'diff_indexed_ms' => round($noBoxMs - $bboxIdxMs, 2),
+                'speedup_indexed_x' => $bboxIdxMs > 0 ? round($noBoxMs / $bboxIdxMs, 2) : 0.0,
+                'bbox_candidates' => $bboxCandidates,
+                'within_radius_rows' => $hits,
+                'corner_excluded_rows' => $cornerExcluded,
+                'bbox_filtered_out_pct' => $filteredOutPct,
+                'exact_result_match' => $exactMatch,
+            ];
+
+            $this->line(sprintf(
+                '  [N=%7s | r=%2skm] Tanpa BBox: %7.2f ms | BBox (Tanpa Idx): %7.2f ms | BBox + Indeks: %6.2f ms (%.2fx) | BBox: %6d -> Hasil: %5d',
+                number_format($totalRows, 0, ',', '.'),
+                (string) $radius,
+                $noBoxMs,
+                $bboxNoIdxMs,
+                $bboxIdxMs,
+                $bboxIdxMs > 0 ? $noBoxMs / $bboxIdxMs : 0.0,
+                $bboxCandidates,
+                $hits
+            ));
+        }
+
+        return $rows;
     }
 
     /**
-     * Benchmark waktu eksekusi SQL (Code 1-4 Jovanovic dkk., 2015) sebelum & sesudah penambahan index.
+     * Rumus SQL Haversine sesuai Persamaan Bab 2.3 (R = 6.371 km) dengan pembatasan domain [0, 1].
      */
-    private function runSqlQueryBenchmarks(ServiceRankingService $rankingService, int $totalRows, int $iterations): array
+    private function haversineSql(): string
     {
-        $lat = -6.9175;
-        $lng = 107.6191;
-        $radius = 10.0;
-        $box = $rankingService->computeBoundingBox($lat, $lng, $radius);
+        return '(2 * ' . ServiceRankingService::EARTH_RADIUS_KM . ' * ASIN(SQRT(LEAST(1.0, GREATEST(0.0, '
+            . 'POW(SIN((RADIANS(latitude) - RADIANS(?)) / 2), 2) + '
+            . 'COS(RADIANS(?)) * COS(RADIANS(latitude)) * '
+            . 'POW(SIN((RADIANS(longitude) - RADIANS(?)) / 2), 2))))))';
+    }
 
-        $havFormula = '(2 * 6371 * ASIN(SQRT(POW(SIN((RADIANS(latitude) - RADIANS(?)) / 2), 2) + COS(RADIANS(?)) * COS(RADIANS(latitude)) * POW(SIN((RADIANS(longitude) - RADIANS(?)) / 2), 2))))';
+    /**
+     * @return array{0: float, 1: int}
+     */
+    private function measureQuery(callable $fn, int $iterations): array
+    {
+        // 1 warm-up agar cache halaman & statement stabil
+        $warm = $fn();
+        $rowCount = is_array($warm) ? count($warm) : 0;
 
-        // 1. Tanpa Index B-Tree: uji Code 1 (tanpa Bounding Box) dan Code 2 (Bounding Box tanpa index)
-        $sqlNoBox = "SELECT id, {$havFormula} AS distance FROM `" . self::BENCH_TABLE . "` WHERE status = 'active' HAVING distance <= ? ORDER BY distance ASC";
-        $sqlWithBox = "SELECT id, {$havFormula} AS distance FROM `" . self::BENCH_TABLE . "` WHERE status = 'active' AND latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? HAVING distance <= ? ORDER BY distance ASC";
+        $totalMs = 0.0;
+        for ($i = 0; $i < $iterations; $i++) {
+            $t0 = hrtime(true);
+            $res = $fn();
+            $totalMs += (hrtime(true) - $t0) / 1_000_000.0;
+            $rowCount = is_array($res) ? count($res) : $rowCount;
+        }
 
-        $timeNoBoxNoIdx = $this->measureAverageMs(fn () => DB::select($sqlNoBox, [$lat, $lat, $lng, $radius]), $iterations);
-        $timeBoxNoIdx = $this->measureAverageMs(fn () => DB::select($sqlWithBox, [$lat, $lat, $lng, $box['min_lat'], $box['max_lat'], $box['min_lng'], $box['max_lng'], $radius]), $iterations);
+        return [round($totalMs / $iterations, 2), $rowCount];
+    }
 
-        $explainNoBox = DB::selectOne('EXPLAIN ' . $sqlNoBox, [$lat, $lat, $lng, $radius]);
-
-        // 2. Tambahkan composite index (status, latitude, longitude) seperti di migrasi FindServices
-        DB::statement('ALTER TABLE `' . self::BENCH_TABLE . '` ADD INDEX `bench_status_lat_lng_idx` (`status`, `latitude`, `longitude`)');
-
-        $timeBoxIndexed = $this->measureAverageMs(fn () => DB::select($sqlWithBox, [$lat, $lat, $lng, $box['min_lat'], $box['max_lat'], $box['min_lng'], $box['max_lng'], $radius]), $iterations);
-        $timeProcIndexed = $this->measureAverageMs(
-            fn () => DB::select('CALL `' . self::BENCH_PROC . '` (?, ?, ?, ?, ?, ?, ?)', [$lat, $lng, $radius, $box['min_lat'], $box['max_lat'], $box['min_lng'], $box['max_lng']]),
-            $iterations
-        );
-
-        $explainBoxIndexed = DB::selectOne('EXPLAIN ' . $sqlWithBox, [$lat, $lat, $lng, $box['min_lat'], $box['max_lat'], $box['min_lng'], $box['max_lng'], $radius]);
-
-        // EXPLAIN ANALYZE untuk metrik actual rows & execution time MySQL 8
-        $analyzeNoBox = $this->extractExplainAnalyze('EXPLAIN ANALYZE ' . $sqlNoBox, [$lat, $lat, $lng, $radius]);
-        $analyzeBoxIdx = $this->extractExplainAnalyze('EXPLAIN ANALYZE ' . $sqlWithBox, [$lat, $lat, $lng, $box['min_lat'], $box['max_lat'], $box['min_lng'], $box['max_lng'], $radius]);
-
-        $speedupVsNoBox = $timeBoxIndexed > 0 ? round($timeNoBoxNoIdx / $timeBoxIndexed, 2) : 0.0;
-        $reductionPct = $timeNoBoxNoIdx > 0 ? round((($timeNoBoxNoIdx - $timeBoxIndexed) / $timeNoBoxNoIdx) * 100, 2) : 0.0;
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, mixed>
+     */
+    private function summarizeScale(int $totalRows, array $rows): array
+    {
+        $n = count($rows);
+        $avgNoBox = array_sum(array_column($rows, 'no_bbox_ms')) / $n;
+        $avgBBoxNoIdx = array_sum(array_column($rows, 'bbox_no_index_ms')) / $n;
+        $avgBBoxIdx = array_sum(array_column($rows, 'bbox_indexed_ms')) / $n;
 
         return [
-            'rows' => $totalRows,
-            'radius_km' => $radius,
-            'code1_no_bbox_no_index_ms' => $timeNoBoxNoIdx,
-            'code2_bbox_no_index_ms' => $timeBoxNoIdx,
-            'code2_bbox_with_index_ms' => $timeBoxIndexed,
-            'code4_stored_proc_with_index_ms' => $timeProcIndexed,
-            'speedup_indexed_bbox_vs_fullscan' => $speedupVsNoBox,
-            'time_reduction_pct' => $reductionPct,
-            'explain_no_bbox' => [
-                'type' => $explainNoBox->type ?? null,
-                'key' => $explainNoBox->key ?? null,
-                'estimated_rows' => $explainNoBox->rows ?? null,
-            ],
-            'explain_bbox_indexed' => [
-                'type' => $explainBoxIndexed->type ?? null,
-                'key' => $explainBoxIndexed->key ?? null,
-                'estimated_rows' => $explainBoxIndexed->rows ?? null,
-            ],
-            'explain_analyze_no_bbox' => $analyzeNoBox,
-            'explain_analyze_bbox_indexed' => $analyzeBoxIdx,
+            'total_rows' => $totalRows,
+            'mean_no_bbox_ms' => round($avgNoBox, 2),
+            'mean_bbox_no_index_ms' => round($avgBBoxNoIdx, 2),
+            'mean_bbox_indexed_ms' => round($avgBBoxIdx, 2),
+            'diff_indexed_ms' => round($avgNoBox - $avgBBoxIdx, 2),
+            'speedup_indexed_x' => $avgBBoxIdx > 0 ? round($avgNoBox / $avgBBoxIdx, 2) : 0.0,
         ];
     }
 
-    private function measureAverageMs(callable $fn, int $iterations): float
+    /**
+     * @param  list<array<string, mixed>>  $details
+     */
+    private function renderSummary(array $details, string $reportPath, string $jsonPath): void
     {
-        // 1 warm-up agar buffer pool & statement cache terisi
-        $fn();
-
-        $samples = [];
-        for ($i = 0; $i < $iterations; $i++) {
-            $t0 = hrtime(true);
-            $fn();
-            $samples[] = (hrtime(true) - $t0) / 1_000_000.0;
+        $tableRows = [];
+        foreach ($details as $r) {
+            $tableRows[] = [
+                number_format($r['total_rows'], 0, ',', '.'),
+                "{$r['radius_km']} km",
+                "{$r['no_bbox_ms']} ms",
+                "{$r['bbox_no_index_ms']} ms",
+                "{$r['bbox_indexed_ms']} ms",
+                "{$r['diff_indexed_ms']} ms",
+                "{$r['speedup_indexed_x']}x",
+                number_format($r['bbox_candidates'], 0, ',', '.') . ' -> ' . number_format($r['within_radius_rows'], 0, ',', '.'),
+                "{$r['bbox_filtered_out_pct']}%",
+            ];
         }
 
-        return round(array_sum($samples) / count($samples), 3);
+        $this->info('');
+        $this->table(
+            ['Baris', 'Radius', 'Tanpa BBox', 'BBox (No Idx)', 'BBox + Indeks', 'Selisih', 'Percepatan', 'Lolos BBox -> Hasil', 'Tersaring BBox'],
+            $tableRows
+        );
+        $this->info("JSON: {$jsonPath}");
+        $this->info("Markdown: {$reportPath}");
     }
 
-    private function extractExplainAnalyze(string $sql, array $bindings): ?string
+    /**
+     * Menulis laporan Markdown ringkas di storage/app/haversine_benchmark_report.md
+     * dengan struktur seragam terhadap storage/app/fts_benchmark_report.md.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function writeMarkdownReport(string $path, array $payload): void
     {
-        try {
-            $row = DB::selectOne($sql, $bindings);
-            if (!$row) {
-                return null;
-            }
-            $vals = array_values((array) $row);
+        $env = $payload['environment'];
+        $cfg = $payload['config'];
+        $scalesText = implode(', ', array_map(static fn (int $s): string => number_format($s, 0, ',', '.'), $cfg['scales']));
+        $radiiText = implode(', ', array_map(static fn (float $r): string => "{$r} km", $cfg['radii_km']));
 
-            return isset($vals[0]) ? trim((string) $vals[0]) : null;
-        } catch (\Throwable) {
-            return null;
+        $lines = [
+            '# LAPORAN PENGUJIAN HAVERSINE FORMULA & BOUNDING BOX (FINDSERVICES)',
+            '',
+            "- **Tanggal:** {$payload['generated_at']}",
+            "- **Lingkungan:** MySQL {$env['mysql_version']} | PHP {$env['php_version']} | {$env['os']}",
+            "- **Skala Data Uji:** {$scalesText} baris | **Radius Uji:** {$radiiText} | **Pengulangan:** {$cfg['iterations_per_query']}x (setelah {$cfg['warmup_runs']}x warm-up)",
+            "- **Titik Pusat Uji:** {$cfg['center_point']['label']} ({$cfg['center_point']['latitude']}, {$cfg['center_point']['longitude']}) | **Radius Bumi (R):** {$cfg['earth_radius_km']} km",
+            '',
+            '## 1. Ringkasan Rata-Rata Per Skala Data',
+            '',
+            '| Skala Data | Rata-rata Tanpa BBox (ms) | Rata-rata BBox Tanpa Indeks (ms) | Rata-rata BBox + Indeks (ms) | Selisih (ms) | Percepatan |',
+            '| :--- | ---: | ---: | ---: | ---: | :---: |',
+        ];
+
+        foreach ($payload['scale_summaries'] as $s) {
+            $rowsFmt = number_format($s['total_rows'], 0, ',', '.');
+            $lines[] = "| {$rowsFmt} baris | {$s['mean_no_bbox_ms']} | {$s['mean_bbox_no_index_ms']} | {$s['mean_bbox_indexed_ms']} | {$s['diff_indexed_ms']} | {$s['speedup_indexed_x']}x |";
         }
+
+        $lines[] = '';
+        $lines[] = '## 2. Detail Waktu Eksekusi per Skala Data dan Radius';
+        $lines[] = '';
+        $lines[] = '| Skala Data | Radius | Tanpa BBox (ms) | BBox Tanpa Indeks (ms) | BBox + Indeks (ms) | Selisih vs Baseline (ms) | Percepatan |';
+        $lines[] = '| ---: | :---: | ---: | ---: | ---: | ---: | :---: |';
+
+        foreach ($payload['details'] as $r) {
+            $rowsFmt = number_format($r['total_rows'], 0, ',', '.');
+            $lines[] = "| {$rowsFmt} | {$r['radius_km']} km | {$r['no_bbox_ms']} | {$r['bbox_no_index_ms']} | {$r['bbox_indexed_ms']} | {$r['diff_indexed_ms']} | {$r['speedup_indexed_x']}x |";
+        }
+
+        $lines[] = '';
+        $lines[] = '## 3. Penyaringan Kandidat Bounding Box dan Haversine';
+        $lines[] = '';
+        $lines[] = '| Skala Data | Radius | Total Baris | Lolos Bounding Box | Masuk Radius (Hasil Akhir) | Gugur di Sudut Kotak | Tersaring oleh BBox | Hasil Sama Persis |';
+        $lines[] = '| ---: | :---: | ---: | ---: | ---: | ---: | :---: | :---: |';
+
+        foreach ($payload['details'] as $r) {
+            $rowsFmt = number_format($r['total_rows'], 0, ',', '.');
+            $bboxFmt = number_format($r['bbox_candidates'], 0, ',', '.');
+            $hitsFmt = number_format($r['within_radius_rows'], 0, ',', '.');
+            $cornerFmt = number_format($r['corner_excluded_rows'], 0, ',', '.');
+            $matchTxt = $r['exact_result_match'] ? 'Ya' : 'Tidak';
+            $lines[] = "| {$rowsFmt} | {$r['radius_km']} km | {$rowsFmt} | {$bboxFmt} | {$hitsFmt} | {$cornerFmt} | {$r['bbox_filtered_out_pct']}% | {$matchTxt} |";
+        }
+
+        File::put($path, implode(PHP_EOL, $lines) . PHP_EOL);
     }
 }
