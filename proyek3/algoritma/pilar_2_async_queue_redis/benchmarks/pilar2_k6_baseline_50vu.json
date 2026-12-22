@@ -1,18 +1,18 @@
 {
   "mode": "baseline",
-  "base_url": "http://127.0.0.1:8000",
+  "base_url": "http://findservices-baseline.test",
   "vus": 50,
   "duration": "30s",
-  "http_reqs_count": 162,
-  "throughput_rps": 2.7,
+  "http_reqs_count": 265,
+  "throughput_rps": 8.27,
   "failed_rate": 0,
   "latency_ms": {
-    "avg": 16083.72,
-    "min": 360.1,
-    "p50": 16980.67,
-    "p75": 20915.02,
-    "p95": 24216.75,
-    "p99": 24982.56,
-    "max": 25187.69
+    "avg": 5930.5,
+    "min": 1982.45,
+    "p50": 5494.06,
+    "p75": 7753.02,
+    "p95": 9972.18,
+    "p99": 10790.44,
+    "max": 11274.08
   }
 }

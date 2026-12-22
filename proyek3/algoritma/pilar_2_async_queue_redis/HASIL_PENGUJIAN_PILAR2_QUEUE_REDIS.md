@@ -1,6 +1,6 @@
 # Hasil Pengujian Pilar 2: Asynchronous Message Queue & In-Memory Broker (Redis) — FindServices
 
-> **Tanggal Pengujian:** 21 Desember 2026  
+> **Tanggal Pengujian:** 21 Desember 2026 *(Pembaruan Uji Ulang `k6`: 22 Desember 2026 dengan `APP_DEBUG=false` & `config:cache`)*  
 > **Acuan Metodologi:** [METODOLOGI_PENGUKURAN_SISTEM_REALTIME.md](../METODOLOGI_PENGUKURAN_SISTEM_REALTIME.md) | [REFERENSI_JURNAL_SISTEM_REALTIME.md](../REFERENSI_JURNAL_SISTEM_REALTIME.md)  
 > **Jurnal Rujukan:**  
 > 1. Maharjan et al. (2023) — [telecom-04-00018-v2.pdf](../jurnal/Asynchronous%20Message%20Queue%20%26%20In-Memory%20Broker/telecom-04-00018-v2.pdf)  
@@ -16,6 +16,7 @@
 | **CPU / RAM / OS** | Intel Core i9-11900H / 16 GB DDR4 / Windows |
 | **PHP / Laravel** | PHP 8.3.37 / Laravel Framework 12.39.0 |
 | **Broker Queue & Cache** | Redis Windows 5.0.14.1 (`127.0.0.1:6379`) + `predis/predis` v3.8.0 *(tanpa ekstensi C `phpredis`)* |
+| **Web Server & Runtime Config (`k6`)** | Apache `2.4.71` (`mod_php` Laragon) simetris: `http://findservices-baseline.test` & `http://findservices.test`, `APP_DEBUG=false`, `php artisan config:cache` aktif, `opcache=0` |
 | **Database Pembanding** | MySQL Laragon (`127.0.0.1:3306`, InnoDB, tabel `jobs`) |
 | **Baseline (`main`)** | `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `SESSION_DRIVER=database`, `BookingStatusUpdated` (`ShouldBroadcastNow`) + `BookingStatusUpdatedNotification` sinkron |
 | **Optimized (`real-time_algoritm`)** | `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`, `SESSION_DRIVER=redis`, `BookingStatusUpdated` (`ShouldBroadcast` async) + 7 notifikasi `ShouldQueue`, look-aside cache pada `channels.php` (60s) & `Chat::unreadCountForUser` (300s) |
@@ -141,12 +142,18 @@ Sumber data: [pilar2_zulfa_cache_results.json](./benchmarks/pilar2_zulfa_cache_r
 
 Sumber data: [pilar2_k6_baseline_10vu.json](./benchmarks/pilar2_k6_baseline_10vu.json), [pilar2_k6_optimized_10vu.json](./benchmarks/pilar2_k6_optimized_10vu.json), [pilar2_k6_baseline_50vu.json](./benchmarks/pilar2_k6_baseline_50vu.json), [pilar2_k6_optimized_50vu.json](./benchmarks/pilar2_k6_optimized_50vu.json).
 
+#### 4A. Hasil Uji Ulang Terkontrol (22 Desember 2026 — Web Server Apache Identik, `APP_DEBUG=false` + `php artisan config:cache`)
+
 | Beban Konkuren | Versi | Total Request (`30s`) | Throughput (`req/s`) | Failed Rate | Avg (ms) | **P50 (ms)** | **P75 (ms)** | **P95 (ms)** | **P99 (ms)** |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **10 VU** *(Normal)* | Baseline (`127.0.0.1:8000`) | 95 | 2,84 | 0,00% | 3.349,80 | 3.330,30 | 3.424,16 | 4.733,07 | 5.365,19 |
-| **10 VU** *(Normal)* | Optimized (`findservices.test`) | 511 | **16,87** | 4,31% | **589,60** | **579,11** | **610,10** | **693,61** | **852,88** |
-| **50 VU** *(Puncak)* | Baseline (`127.0.0.1:8000`) | 162 | 2,70 | 0,00% | 16.083,72 | 16.980,67 | 20.915,02 | 24.216,75 | 24.982,56 |
-| **50 VU** *(Puncak)* | Optimized (`findservices.test`) | 476 | **14,94** | 11,13% | **3.278,26** | **2.823,64** | **3.667,82** | **5.903,05** | **6.277,58** |
+| **10 VU** *(Normal)* | Baseline (`findservices-baseline.test`) | 319 | 10,33 | **0,00%** | 955,09 | 1.050,64 | 1.109,47 | 1.296,63 | 1.457,06 |
+| **10 VU** *(Normal)* | Optimized (`findservices.test`) | 360 | **11,65** *(+12,78%)* | **0,00%** | **853,86** | **844,38** *(-19,63%)* | **893,38** | **1.079,47** *(-16,75%)* | **1.123,82** *(-22,87%)* |
+| **50 VU** *(Puncak)* | Baseline (`findservices-baseline.test`) | 265 | 8,27 | **0,00%** | 5.930,50 | 5.494,06 | 7.753,02 | 9.972,18 | 10.790,44 |
+| **50 VU** *(Puncak)* | Optimized (`findservices.test`) | 384 | **12,11** *(+46,43%)* | **0,00%** | **4.044,03** | **4.129,12** *(-24,84%)* | **4.620,14** | **5.242,17** *(-47,43%)* | **5.522,77** *(-48,82%)* |
+
+> **Perbandingan dengan Run Awal (21 Desember 2026 — Baseline di `php artisan serve :8000`, Optimized di Apache `APP_DEBUG=true` tanpa `config:cache`):**
+> * Sebelum `config:cache`: Optimized mencatat `failed_rate` **`4,31%`** (`10 VU`, `16,87 req/s`, `P50 = 579,11 ms`) dan **`11,13%`** (`50 VU`, `14,94 req/s`, `P50 = 2.823,64 ms`) akibat kegagalan `putenv`/env race saat request paralel; sementara Baseline di `php artisan serve` `:8000` hanya mampu **`2,84 req/s`** (`10 VU`, `P50 = 3.330,30 ms`) dan **`2,70 req/s`** (`50 VU`, `P50 = 16.980,67 ms`).
+> * Setelah `APP_DEBUG=false` + `php artisan config:cache` + Apache simetris: **`failed_rate` turun menjadi `0,00%` di seluruh skenario**. Pada beban puncak `50 VU`, Optimized bertahan di `12,11 req/s` (`+46,43%` dibanding Baseline `8,27 req/s`) serta memangkas latensi ekor **`P95` -47,43%** dan **`P99` -48,82%** (`5.522,77 ms` vs `10.790,44 ms`).
 
 ---
 
@@ -159,8 +166,8 @@ Bagian ini menjelaskan secara transparan batas teknis lingkungan FindServices di
    * *Di FindServices:* Menjalankan seluruh 22 variasi (`database` + `redis`) masing-masing 5 menit memerlukan ~110 menit dan pada driver `database` MySQL di laju 480 events/s × 32 KB × 300s akan menulis **~4,6 GB data queue (144.000 baris `longtext`)** ke InnoDB yang menyebabkan *table lock collapse* bahkan di durasi 30 detik (`31,40 events/s`, `P99 = 24,19 detik`, `13.006` baris gagal diproduksi akibat *timeout/lock*). Karena itu, 11 titik variasi diuji pada durasi terukur (`15s` throughput & `30s` latency), lalu **durasi penuh 5 menit (300 detik) diverifikasi khusus pada titik terberat Redis (`32 KB @ 480 events/s`)** — terbukti 144.004/144.004 event terkirim stabil dengan `P50 = 5,08 ms` dan `P99 = 14,53 ms`.
    * *Kesenjangan Angka Absolut Latensi (`~5–15 ms` vs `1–2 ms` di Maharjan):* Penyebab utamanya adalah bahasa & driver: FindServices memakai **PHP 8.3 (single-threaded CLI) + library `predis/predis` (pure PHP TCP socket + JSON serialize/deserialize + Laravel Queue Lua script)** di OS **Windows Redis 5.0.14.1** *(bukan ekstensi C `phpredis` atau client Java Lettuce/Netty di Linux)*, serta penjadwalan OS timer Windows. Meski demikian, profil mentah Redis 5.0.14.1 (`67k–75k req/s`) dan pola *order-of-magnitude speedup* (`10×–19×` throughput, `~1.584×` P99 di 15 MB/s) konsisten dengan prinsip jurnal.
 
-2. **Kesenjangan Uji `k6` Endpoint HTTP (`Baseline` vs `Optimized`):**
-   * Pada uji `k6`, `Baseline` melayani request melalui `php artisan serve` (`http://127.0.0.1:8000`) yang bersifat *single-threaded* di Windows, sedangkan `Optimized` dilayani oleh Apache `mod_php` (`http://findservices.test`). Di sisi lain, `.env` masih berstatus `APP_DEBUG=true` tanpa `php artisan config:cache`, yang seperti dicatat pada [panduan Pilar 1](../pilar_1_pubsub/panduan_pengujian_pilar_1_pub_sub_revisi_final.md), memicu *race condition* `putenv()` saat login 10–50 VU paralel di Apache Windows (*failed rate* `4,31%–11,13%`). Oleh karena itu, perbandingan performa murni mekanisme queue `database` vs `redis` paling objektif merujuk pada **Sheet 1 & Sheet 2** yang menguji keduanya langsung dalam proses PHP & MySQL/Redis yang identik.
+2. **Isolasi Uji `k6` Endpoint HTTP (`Baseline` vs `Optimized`):**
+   * Pada run awal (21 Des 2026), terdapat asimetri server (`php artisan serve :8000` single-threaded vs Apache) dan belum aktifnya `config:cache` (`4,31%–11,13%` failed rate). Pada uji ulang (22 Des 2026), kedua cabang dijalankan di atas **Apache `mod_php` yang identik** (`http://findservices-baseline.test` vs `http://findservices.test`) dengan `APP_DEBUG=false` dan `php artisan config:cache`. Hasilnya error rate turun ke **`0,00%`** dan efek murni asinkronisasi Redis terlihat lebih jernih (`+46,43%` throughput dan `-48,82%` `P99` pada `50 VU`). Meski demikian, **PHP OPcache masih nonaktif (`opcache=0`)** dan klien Redis masih memakai pure-PHP `predis`, sehingga absolut throughput HTTP Apache Windows berada pada kisaran `~11–12 req/s`. Oleh karena itu, perbandingan performa murni mekanisme broker queue `database` vs `redis` tetap paling objektif merujuk pada **Sheet 1 & Sheet 2**.
 
 3. **Adaptasi Uji Zulfa et al. (2024):**
    * *Di Jurnal:* Zulfa et al. mengevaluasi algoritma *similarCache* pada *trace* HTTP *web caching* berskala gigabyte (`20.000–150.000 MB` dari dataset IRcache `BO2, SV, UC, NY`).
@@ -176,3 +183,4 @@ Bagian ini menjelaskan secara transparan batas teknis lingkungan FindServices di
 1. **Throughput Meningkat 9,9×–19,1× (Maharjan et al., 2023 & Fu et al., 2021):** Pergantian driver queue dari tabel MySQL (`database`) ke Redis in-memory broker meningkatkan laju pemrosesan dari **87–231 events/s** menjadi **882–2.549 events/s** (1P/1C) dan hingga **5.517,27 msgs/s** (`21,55 MB/s`) pada konfigurasi konkuren **5P/5C**.
 2. **Ketahanan Tail Latency P95/P99 Di Bawah Beban Puncak:** Queue MySQL mengalami saturasi mulai **6 MB/s (`192 events/s`)** (`P99 = 5,62 dtk`) hingga kolaps di **15 MB/s** (`P99 = 24,19 dtk`), sedangkan Redis mempertahankan **`P50 = 5,08 ms`** dan **`P99 = 14,53 ms`** sepanjang **5 menit penuh (144.004 event)** tanpa kehilangan satu pesan pun.
 3. **Efisiensi Look-Aside Cache (Zulfa et al., 2024):** Redis Cache menekan query otorisasi channel dan penghitungan pesan belum terbaca hingga **90,9%–99,8%** dengan **Cache Hit Ratio 89,8%–99,8%** dan percepatan eksekusi **2,84×–6,37×**.
+4. **Ketahanan Endpoint HTTP Di Bawah Konkurensi `50 VU` (`k6`):** Dengan web server Apache yang identik (`APP_DEBUG=false` + `config:cache`), Optimized mencatat **`0,00%` error**, mempertahankan throughput **`12,11 req/s` (+46,43% vs Baseline `8,27 req/s`)**, dan memangkas latensi ekor **`P99` hingga -48,82%** (`5.522,77 ms` vs `10.790,44 ms`).
